@@ -70,6 +70,18 @@ DEFAULT_BASELINE_PATH = (
     else REPO_ROOT / "data" / "legacy-baseline.json"
 )
 
+# Authorized bootstrap commit for initial baseline generation
+BOOTSTRAP_COMMIT = "54a4bf7ccb9ed95b4a8cd686a1d88cb8dcd51baf"
+
+# Maximum GitHub Actions inline annotations emitted to avoid runner throttling
+MAX_GITHUB_ANNOTATIONS = 50
+
+
+class GitError(RuntimeError):
+    """Raised when a Git command fails during trusted baseline comparison or changed file detection."""
+    pass
+
+
 # Severities
 SEVERITY_FATAL_ERROR = "fatal_error"
 SEVERITY_RATCHETABLE_WARNING = "ratchetable_warning"
@@ -411,10 +423,14 @@ def parse_iso_date(date_str: Any) -> tuple[tuple[int, int, int] | None, str]:
     if not isinstance(date_str, str):
         return None, "Date must be a string"
     clean = date_str.strip()
+    if not clean:
+        return None, "Date string is empty"
     match = re.match(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$", clean)
     if not match:
         return None, f"Invalid date format '{date_str}'; expected YYYY, YYYY-MM, or YYYY-MM-DD"
     year = int(match.group(1))
+    if year < 1 or year > 9999:
+        return None, f"Invalid calendar year '{year}' in '{date_str}'"
     m_str = match.group(2)
     d_str = match.group(3)
     month = int(m_str) if m_str is not None else 1
@@ -430,6 +446,17 @@ def parse_iso_date(date_str: Any) -> tuple[tuple[int, int, int] | None, str]:
             return None, f"Invalid calendar date '{date_str}': {exc}"
 
     return (year, month, day), ""
+
+
+def is_chronologically_inverted(pub_str: str, upd_str: str) -> bool:
+    """Return True if last_updated is unambiguously earlier than published across common precision."""
+    try:
+        p_parts = [int(p) for p in pub_str.strip().split("-")]
+        u_parts = [int(p) for p in upd_str.strip().split("-")]
+        min_len = min(len(p_parts), len(u_parts))
+        return u_parts[:min_len] < p_parts[:min_len]
+    except (ValueError, AttributeError):
+        return False
 
 
 def check_licensing_rules(data: dict[str, Any], file_path: str) -> list[ValidationFinding]:
@@ -506,7 +533,11 @@ def check_licensing_rules(data: dict[str, Any], file_path: str) -> list[Validati
     return findings
 
 
-def check_date_rules(data: dict[str, Any], file_path: str) -> list[ValidationFinding]:
+def check_date_rules(
+    data: dict[str, Any],
+    file_path: str,
+    reference_date: datetime.date | None = None,
+) -> list[ValidationFinding]:
     """Check date sanity and chronological consistency rules (DATE-001, DATE-002, DATE-003, DATE-REV-001)."""
     findings: list[ValidationFinding] = []
     did = data.get("id", Path(file_path).stem)
@@ -539,6 +570,7 @@ def check_date_rules(data: dict[str, Any], file_path: str) -> list[ValidationFin
                 message=f"Invalid published date: {pub_err}",
                 fingerprint=fp,
                 blocks_validation=True,
+                remediation="Ensure date conforms to valid calendar date format YYYY, YYYY-MM, or YYYY-MM-DD",
             )
         )
     if upd_str and upd_err:
@@ -553,6 +585,7 @@ def check_date_rules(data: dict[str, Any], file_path: str) -> list[ValidationFin
                 message=f"Invalid last_updated date: {upd_err}",
                 fingerprint=fp,
                 blocks_validation=True,
+                remediation="Ensure date conforms to valid calendar date format YYYY, YYYY-MM, or YYYY-MM-DD",
             )
         )
     if ver_str and ver_err:
@@ -567,44 +600,59 @@ def check_date_rules(data: dict[str, Any], file_path: str) -> list[ValidationFin
                 message=f"Invalid verified_date: {ver_err}",
                 fingerprint=fp,
                 blocks_validation=True,
+                remediation="Ensure verification date conforms to valid calendar date format YYYY, YYYY-MM, or YYYY-MM-DD",
             )
         )
 
     # DATE-002: Inverted chronology last_updated < published (Ratchetable Warning)
-    if parsed_pub and parsed_upd and parsed_upd < parsed_pub:
-        fp = make_fingerprint("DATE-002", did, upd_field)
-        findings.append(
-            ValidationFinding(
-                rule_id="DATE-002",
-                dataset_id=did,
-                file_path=file_path,
-                field_path=upd_field,
-                severity=SEVERITY_RATCHETABLE_WARNING,
-                message=f"Inverted date chronology: last_updated ({upd_str}) is earlier than published ({pub_str})",
-                fingerprint=fp,
-                remediation="Ensure last_updated is on or after published date",
+    if pub_str and upd_str and not pub_err and not upd_err:
+        if is_chronologically_inverted(str(pub_str), str(upd_str)):
+            fp = make_fingerprint("DATE-002", did, upd_field)
+            findings.append(
+                ValidationFinding(
+                    rule_id="DATE-002",
+                    dataset_id=did,
+                    file_path=file_path,
+                    field_path=upd_field,
+                    severity=SEVERITY_RATCHETABLE_WARNING,
+                    message=f"Inverted date chronology: last_updated ({upd_str}) is earlier than published ({pub_str})",
+                    fingerprint=fp,
+                    remediation="Ensure last_updated is on or after published date",
+                )
             )
-        )
 
     # DATE-003: Future verification dates (Ratchetable Warning)
-    current_year = datetime.datetime.now().year
-    if parsed_ver and parsed_ver[0] > current_year:
-        fp = make_fingerprint("DATE-003", did, ver_field)
-        findings.append(
-            ValidationFinding(
-                rule_id="DATE-003",
-                dataset_id=did,
-                file_path=file_path,
-                field_path=ver_field,
-                severity=SEVERITY_RATCHETABLE_WARNING,
-                message=f"Verification date '{ver_str}' is in the future",
-                fingerprint=fp,
-                remediation="Correct verified_date to actual date of verification",
-            )
-        )
+    ref_d = reference_date or datetime.date.today()
+    if ver_str and not ver_err:
+        try:
+            ver_parts = [int(p) for p in str(ver_str).strip().split("-")]
+            is_future = False
+            if len(ver_parts) == 1:
+                is_future = ver_parts[0] > ref_d.year
+            elif len(ver_parts) == 2:
+                is_future = (ver_parts[0], ver_parts[1]) > (ref_d.year, ref_d.month)
+            else:
+                is_future = (ver_parts[0], ver_parts[1], ver_parts[2]) > (ref_d.year, ref_d.month, ref_d.day)
+
+            if is_future:
+                fp = make_fingerprint("DATE-003", did, ver_field)
+                findings.append(
+                    ValidationFinding(
+                        rule_id="DATE-003",
+                        dataset_id=did,
+                        file_path=file_path,
+                        field_path=ver_field,
+                        severity=SEVERITY_RATCHETABLE_WARNING,
+                        message=f"Verification date '{ver_str}' is in the future relative to reference {ref_d.isoformat()}",
+                        fingerprint=fp,
+                        remediation="Correct verified_date to actual date of verification",
+                    )
+                )
+        except (ValueError, AttributeError):
+            pass
 
     # DATE-REV-001: Publication date earlier than computing era (< 1940) (Manual Review)
-    if parsed_pub and parsed_pub[0] < 1940:
+    if parsed_pub and not pub_err and parsed_pub[0] < 1940:
         fp = make_fingerprint("DATE-REV-001", did, "published")
         findings.append(
             ValidationFinding(
@@ -876,7 +924,7 @@ def check_language_rules(data: dict[str, Any], file_path: str) -> list[Validatio
     # LANG-001: Valid BCP 47 language tags (Ratchetable Warning)
     if langs is not None and isinstance(langs, list):
         for idx, tag in enumerate(langs):
-            if not isinstance(tag, str) or not BCP47_REGEX.match(tag.strip()):
+            if not isinstance(tag, str) or not tag.strip() or not BCP47_REGEX.match(tag.strip()):
                 tag_display = str(tag)
                 fp = make_fingerprint("LANG-001", did, f"languages[{idx}]")
                 findings.append(
@@ -919,6 +967,7 @@ def validate_dataset_data(
     validator: jsonschema.Draft7Validator,
     filename: str = "<memory>",
     return_findings: bool = False,
+    reference_date: datetime.date | None = None,
 ) -> Any:
     """Validate a parsed dataset dictionary against schema and all Phase 2 semantic rules."""
     findings: list[ValidationFinding] = []
@@ -965,7 +1014,7 @@ def validate_dataset_data(
     findings.extend(check_licensing_rules(data, filename))
 
     # 4. Date sanity rules
-    findings.extend(check_date_rules(data, filename))
+    findings.extend(check_date_rules(data, filename, reference_date=reference_date))
 
     # 5. Sample count and partition rules
     findings.extend(check_sample_count_rules(data, filename))
@@ -1002,6 +1051,7 @@ def validate_dataset_file(
     file_path: Path,
     validator: jsonschema.Draft7Validator,
     return_findings: bool = False,
+    reference_date: datetime.date | None = None,
 ) -> Any:
     """Validate a single dataset file, returning (data, errors) or (data, findings)."""
     data, load_findings = load_json_findings(file_path)
@@ -1011,7 +1061,9 @@ def validate_dataset_file(
         return None, load_findings
 
     all_findings = list(load_findings)
-    semantic_findings = validate_dataset_data(data, validator, filename=str(file_path), return_findings=True)
+    semantic_findings = validate_dataset_data(
+        data, validator, filename=str(file_path), return_findings=True, reference_date=reference_date
+    )
     all_findings.extend(semantic_findings)
 
     if not return_findings:
@@ -1309,35 +1361,195 @@ def get_current_git_commit(repo_root: Path) -> str:
         return "unknown"
 
 
-def get_changed_dataset_files(
-    repo_root: Path,
-    trusted_base: str | None = None,
-) -> set[str] | None:
-    """Detect added or modified dataset files relative to trusted base commit.
+def resolve_git_commit(repo_root: Path, ref: str) -> str:
+    """Resolve a Git ref or commit SHA to a full 40-character SHA.
 
-    Returns:
-        Set of relative file paths (e.g. {'data/datasets/mnist.json'}), or None if
-        git comparison is not available / applicable.
+    Attempts to fetch from origin if missing locally, and fails closed
+    by raising GitError if resolution fails.
     """
-    if not trusted_base:
-        return None
+    clean_ref = ref.strip()
+    if not clean_ref:
+        raise GitError("Empty git ref provided for trusted base.")
 
-    # Check if trusted_base is a git commit / ref
     try:
-        base_ref = trusted_base.split(":")[0] if ":" in trusted_base else trusted_base
         res = subprocess.run(
-            ["git", "diff", "--name-only", base_ref, "--", "data/datasets/"],
+            ["git", "rev-parse", "--verify", f"{clean_ref}^{{commit}}"],
             cwd=repo_root,
             capture_output=True,
             text=True,
+            check=True,
         )
-        if res.returncode == 0:
-            changed = {line.strip() for line in res.stdout.splitlines() if line.strip()}
-            return changed
-    except Exception:
+        return res.stdout.strip()
+    except subprocess.CalledProcessError:
         pass
 
-    return None
+    # Attempt fetch if missing locally
+    fetch_ref = clean_ref.split(":")[0] if ":" in clean_ref else clean_ref
+    subprocess.run(
+        ["git", "fetch", "origin", fetch_ref],
+        cwd=repo_root,
+        capture_output=True,
+    )
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--verify", f"{clean_ref}^{{commit}}"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return res.stdout.strip()
+    except subprocess.CalledProcessError as err:
+        stderr = err.stderr.strip() if err.stderr else str(err)
+        raise GitError(f"Failed to resolve git ref '{ref}': {stderr}") from err
+
+
+def get_changed_dataset_files(
+    repo_root: Path,
+    trusted_base: str,
+) -> set[str]:
+    """Detect added, modified, or renamed dataset files relative to trusted base commit.
+
+    Fails closed by raising GitError if git comparison fails.
+
+    Returns:
+        Set of relative file paths (e.g. {'data/datasets/mnist.json'}).
+    """
+    base_sha = resolve_git_commit(repo_root, trusted_base)
+    try:
+        res = subprocess.run(
+            ["git", "diff", "--name-only", "-M", base_sha, "--", "data/datasets/"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        changed = {line.strip() for line in res.stdout.splitlines() if line.strip()}
+        return changed
+    except subprocess.CalledProcessError as err:
+        stderr = err.stderr.strip() if err.stderr else str(err)
+        raise GitError(f"Failed to compute git diff against trusted base '{trusted_base}': {stderr}") from err
+
+
+def load_trusted_baseline_from_git(
+    repo_root: Path,
+    trusted_base: str,
+) -> tuple[dict[str, Any] | None, bool]:
+    """Load the trusted baseline from a Git commit.
+
+    Returns:
+        (baseline_data, is_bootstrap)
+        - If baseline exists at trusted_base: (data, False)
+        - If trusted_base is BOOTSTRAP_COMMIT and file does not exist: (None, True)
+        - If trusted_base is NOT BOOTSTRAP_COMMIT and file does not exist or git fails:
+          raises GitError (fails closed).
+    """
+    base_sha = resolve_git_commit(repo_root, trusted_base)
+
+    res = subprocess.run(
+        ["git", "show", f"{base_sha}:data/legacy-baseline.json"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode == 0:
+        try:
+            data = json.loads(res.stdout)
+            return data, False
+        except json.JSONDecodeError as exc:
+            raise GitError(f"Malformed JSON in trusted baseline at commit '{base_sha}': {exc}") from exc
+
+    # If git show failed because path doesn't exist in that commit
+    # Check if base_sha is the authorized bootstrap commit
+    if base_sha.startswith(BOOTSTRAP_COMMIT) or BOOTSTRAP_COMMIT.startswith(base_sha):
+        return None, True
+
+    stderr = res.stderr.strip()
+    raise GitError(
+        f"Trusted baseline 'data/legacy-baseline.json' not found at commit '{base_sha}' "
+        f"and commit is not authorized bootstrap commit '{BOOTSTRAP_COMMIT}': {stderr}"
+    )
+
+
+def validate_baseline_integrity(baseline_data: dict[str, Any], baseline_path: Path | str = "<baseline>") -> list[str]:
+    """Validate internal structure, counts, and fingerprints of a baseline data dictionary.
+
+    Returns list of fatal error messages (empty if valid).
+    """
+    errors: list[str] = []
+    if not isinstance(baseline_data, dict):
+        return [f"Baseline '{baseline_path}' is not a valid JSON object."]
+
+    if "schema_version" not in baseline_data:
+        errors.append(f"Baseline '{baseline_path}' missing 'schema_version'.")
+    if "generated_at_commit" not in baseline_data:
+        errors.append(f"Baseline '{baseline_path}' missing 'generated_at_commit'.")
+
+    violations = baseline_data.get("violations")
+    if not isinstance(violations, list):
+        return errors + [f"Baseline '{baseline_path}' missing or invalid 'violations' list."]
+
+    expected_total = len(violations)
+    declared_total = baseline_data.get("total_violations")
+    if declared_total != expected_total:
+        errors.append(
+            f"Baseline '{baseline_path}' total_violations ({declared_total}) "
+            f"does not match actual violation count ({expected_total})."
+        )
+
+    expected_counts_by_rule: dict[str, int] = defaultdict(int)
+    seen_fps: set[str] = set()
+    for idx, v in enumerate(violations):
+        if not isinstance(v, dict):
+            errors.append(f"Baseline violation #{idx} is not an object.")
+            continue
+        fp = v.get("fingerprint")
+        rid = v.get("rule_id")
+        did = v.get("dataset_id")
+        fpath = v.get("field_path")
+        if not all((fp, rid, did, fpath)):
+            errors.append(f"Baseline violation #{idx} missing required fields (fingerprint, rule_id, dataset_id, field_path).")
+            continue
+        expected_fp = make_fingerprint(rid, did, fpath)
+        if fp != expected_fp:
+            errors.append(f"Baseline violation #{idx} fingerprint mismatch: '{fp}' != expected '{expected_fp}'.")
+        if fp in seen_fps:
+            errors.append(f"Baseline violation duplicate fingerprint '{fp}'.")
+        seen_fps.add(fp)
+        expected_counts_by_rule[rid] += 1
+
+    declared_counts = baseline_data.get("violation_counts_by_rule")
+    if declared_counts is not None and dict(sorted(expected_counts_by_rule.items())) != dict(sorted(declared_counts.items())):
+        errors.append(
+            f"Baseline '{baseline_path}' violation_counts_by_rule {declared_counts} "
+            f"does not match actual rule counts {dict(sorted(expected_counts_by_rule.items()))}."
+        )
+
+    return errors
+
+
+def check_baseline_subset_monotonicity(
+    proposed_data: dict[str, Any],
+    trusted_data: dict[str, Any],
+    source_name: str = "Proposed baseline",
+) -> list[str]:
+    """Verify that proposed baseline violations are a strict subset of trusted baseline violations.
+
+    Prevents baseline expansion and exception substitution.
+    Returns list of fatal error messages (empty if compliant).
+    """
+    errors: list[str] = []
+    trusted_fps = {v["fingerprint"] for v in trusted_data.get("violations", []) if "fingerprint" in v}
+    proposed_fps = {v["fingerprint"] for v in proposed_data.get("violations", []) if "fingerprint" in v}
+
+    added_fps = proposed_fps - trusted_fps
+    if added_fps:
+        errors.append(
+            f"{source_name} attempts unauthorized baseline expansion / substitution: "
+            f"{len(added_fps)} new violation(s) not present in trusted baseline: {sorted(added_fps)}"
+        )
+
+    return errors
 
 
 def load_baseline_file(baseline_path: Path) -> dict[str, Any] | None:
@@ -1429,6 +1641,17 @@ def evaluate_ratchet(
         "blocking_findings": 0,
     }
 
+    normalized_changed: set[str] = set()
+    if changed_files is not None:
+        for cf in changed_files:
+            p = str(cf).replace("\\", "/").strip()
+            normalized_changed.add(p)
+            if p.startswith("data/"):
+                normalized_changed.add(p[5:])
+            if not p.startswith("data/datasets/"):
+                normalized_changed.add(f"data/datasets/{p}")
+                normalized_changed.add(f"data/{p}")
+
     for f in findings:
         if f.severity == SEVERITY_FATAL_ERROR:
             f.blocks_validation = True
@@ -1444,7 +1667,15 @@ def evaluate_ratchet(
                 metrics["new_violations"] += 1
                 metrics["blocking_findings"] += 1
             elif ratchet:
-                if changed_files is not None and any(f.file_path.endswith(cf) or cf.endswith(f.file_path) for cf in changed_files):
+                f_path = str(f.file_path).replace("\\", "/").strip()
+                is_changed = False
+                if changed_files is not None:
+                    is_changed = (
+                        f_path in normalized_changed
+                        or any(f_path.endswith(cf) or cf.endswith(f_path) for cf in normalized_changed)
+                    )
+
+                if is_changed:
                     # Changed files cannot claim grandfathering!
                     f.blocks_validation = True
                     f.is_grandfathered = False
@@ -1482,20 +1713,72 @@ def evaluate_ratchet(
     return evaluated, metrics
 
 
-def format_github_annotations(findings: list[ValidationFinding]) -> list[str]:
-    """Emit GitHub Actions workflow command strings for PR annotations."""
+def escape_github_data(text: str) -> str:
+    """Escape text for GitHub Actions workflow command message data.
+
+    Per GitHub Actions documentation:
+    % -> %25, \\r -> %0D, \\n -> %0A
+    """
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def escape_github_property(text: str) -> str:
+    """Escape text for GitHub Actions workflow command property values.
+
+    Per GitHub Actions documentation:
+    % -> %25, \\r -> %0D, \\n -> %0A, : -> %3A, , -> %2C
+    """
+    return (
+        text.replace("%", "%25")
+        .replace("\r", "%0D")
+        .replace("\n", "%0A")
+        .replace(":", "%3A")
+        .replace(",", "%2C")
+    )
+
+
+def format_github_annotations(findings: list[ValidationFinding], max_annotations: int = MAX_GITHUB_ANNOTATIONS) -> list[str]:
+    """Emit safely escaped and bounded GitHub Actions workflow command strings for PR annotations."""
+    def priority_key(f: ValidationFinding) -> int:
+        if f.blocks_validation and f.severity == SEVERITY_FATAL_ERROR:
+            return 0
+        if f.blocks_validation:
+            return 1
+        if f.severity == SEVERITY_RATCHETABLE_WARNING and not f.is_grandfathered:
+            return 2
+        if f.severity == SEVERITY_MANUAL_REVIEW:
+            return 3
+        return 4
+
+    sorted_findings = sorted(findings, key=priority_key)
     annotations: list[str] = []
-    for f in findings:
+
+    for f in sorted_findings:
+        if len(annotations) >= max_annotations:
+            break
+
         rel_path = f.file_path
         if rel_path.startswith(str(REPO_ROOT)):
             rel_path = os.path.relpath(rel_path, str(REPO_ROOT))
 
+        escaped_file = escape_github_property(rel_path)
+        escaped_title = escape_github_property(f.rule_id)
+        escaped_msg = escape_github_data(f.message)
+
         if f.blocks_validation:
-            annotations.append(f"::error file={rel_path},title={f.rule_id}::{f.message}")
+            annotations.append(f"::error file={escaped_file},title={escaped_title}::{escaped_msg}")
         elif f.is_grandfathered:
-            annotations.append(f"::notice file={rel_path},title={f.rule_id} (Grandfathered)::{f.message}")
+            annotations.append(f"::notice file={escaped_file},title={escaped_title} (Grandfathered)::{escaped_msg}")
         elif f.severity == SEVERITY_MANUAL_REVIEW:
-            annotations.append(f"::warning file={rel_path},title={f.rule_id} (Manual Review)::{f.message}")
+            annotations.append(f"::warning file={escaped_file},title={escaped_title} (Manual Review)::{escaped_msg}")
+
+    eligible_count = len([f for f in findings if f.blocks_validation or f.severity in (SEVERITY_RATCHETABLE_WARNING, SEVERITY_MANUAL_REVIEW)])
+    omitted = eligible_count - len(annotations)
+    if omitted > 0:
+        annotations.append(
+            f"::notice::Omitted {omitted} additional annotation(s) to respect runner command bounds ({max_annotations} max)."
+        )
+
     return annotations
 
 
@@ -1506,9 +1789,10 @@ def format_github_step_summary(
     is_ratchet_enabled: bool,
     baseline_count: int,
 ) -> str:
-    """Generate Markdown formatted GitHub step summary."""
+    """Generate Markdown formatted GitHub step summary with precise metrics."""
     status_icon = "✅" if metrics.get("blocking_findings", 0) == 0 else "❌"
     ratchet_status = "Enforced" if is_ratchet_enabled else "Disabled"
+    clean_count = metrics.get("clean_passed", total_passed)
 
     lines = [
         f"## {status_icon} OpenDatasets Quality & Ratchet Summary",
@@ -1516,9 +1800,10 @@ def format_github_step_summary(
         "| Metric | Count | Note |",
         "|---|---|---|",
         f"| **Datasets Checked** | {total_checked} | Total metadata files scanned |",
-        f"| **Passed Cleanly** | {total_passed} | Files without any violations |",
+        f"| **Passed Ratchet** | {total_passed} | Files meeting ratchet constraints (0 blocking issues) |",
+        f"| **Passed Cleanly** | {clean_count} | Files with zero quality or schema violations |",
         f"| **Fatal Errors** | {metrics.get('fatal_errors', 0)} | Must be fixed (blocking) |",
-        f"| **Ratchetable Warnings** | {metrics.get('ratchetable_warnings', 0)} | Quality rule violations |",
+        f"| **Ratchetable Warnings** | {metrics.get('ratchetable_warnings', 0)} | Active quality rule violations |",
         f"| **Grandfathered Baseline** | {metrics.get('grandfathered_violations', 0)} | Legacy exceptions (allowed) |",
         f"| **New Violations** | {metrics.get('new_violations', 0)} | Prohibited new violations (blocking) |",
         f"| **Resolved Violations** | {metrics.get('resolved_violations', 0)} | Legacy issues fixed |",
@@ -1550,6 +1835,8 @@ def validate_all_datasets(
     strict: bool = False,
     verbose: bool = False,
     return_findings: bool = False,
+    repo_root: Path = REPO_ROOT,
+    reference_date: datetime.date | None = None,
 ) -> Any:
     """Validate dataset files, returning (total_checked, total_passed, findings, metrics)."""
     schema_data, schema_errors = load_schema(schema_path)
@@ -1567,7 +1854,7 @@ def validate_all_datasets(
             )
             for err in schema_errors
         ]
-        metrics = {"blocking_findings": len(findings), "fatal_errors": len(findings)}
+        metrics = {"blocking_findings": len(findings), "fatal_errors": len(findings), "clean_passed": 0}
         if not return_findings:
             return 0, 0, [str(f) for f in findings]
         return 0, 0, findings, metrics
@@ -1593,7 +1880,7 @@ def validate_all_datasets(
             ]
             if not return_findings:
                 return 0, 0, [str(f) for f in findings]
-            return 0, 0, findings, {"blocking_findings": 1, "fatal_errors": 1}
+            return 0, 0, findings, {"blocking_findings": 1, "fatal_errors": 1, "clean_passed": 0}
         files = sorted(data_dir.glob("*.json"))
 
     if not files:
@@ -1612,13 +1899,15 @@ def validate_all_datasets(
         ]
         if not return_findings:
             return 0, 0, [str(f) for f in findings]
-        return 0, 0, findings, {"blocking_findings": 1, "fatal_errors": 1}
+        return 0, 0, findings, {"blocking_findings": 1, "fatal_errors": 1, "clean_passed": 0}
 
     raw_findings: list[ValidationFinding] = []
     loaded_datasets: list[tuple[Path, dict[str, Any]]] = []
 
     for file_path in files:
-        data, f_list = validate_dataset_file(file_path, validator, return_findings=True)
+        data, f_list = validate_dataset_file(
+            file_path, validator, return_findings=True, reference_date=reference_date
+        )
         raw_findings.extend(f_list)
         if data is not None:
             loaded_datasets.append((file_path, data))
@@ -1627,16 +1916,151 @@ def validate_all_datasets(
     dup_findings = check_duplicate_findings(loaded_datasets)
     raw_findings.extend(dup_findings)
 
-    # Determine changed files if ratchet enabled
+    # Determine changed files and load baseline if ratchet enabled
     changed_files = None
-    if ratchet and trusted_base:
-        changed_files = get_changed_dataset_files(REPO_ROOT, trusted_base)
-
-    # Baseline evaluation
     baseline_data = None
     effective_baseline = baseline_path or DEFAULT_BASELINE_PATH
-    if effective_baseline and effective_baseline.exists():
-        baseline_data = load_baseline_file(effective_baseline)
+
+    if ratchet and trusted_base:
+        # 1. Detect changed files relative to trusted base (fail closed on GitError)
+        try:
+            changed_files = get_changed_dataset_files(repo_root, trusted_base)
+        except GitError as exc:
+            fp = make_fingerprint("GIT-001", "git", "<git>")
+            raw_findings.append(
+                ValidationFinding(
+                    rule_id="GIT-001",
+                    dataset_id="git",
+                    file_path=str(repo_root),
+                    field_path="<git>",
+                    severity=SEVERITY_FATAL_ERROR,
+                    message=f"Git comparison failed against trusted base '{trusted_base}': {exc}",
+                    fingerprint=fp,
+                    blocks_validation=True,
+                )
+            )
+
+        # 2. Load trusted baseline from git (fail closed on GitError)
+        try:
+            trusted_git_data, is_bootstrap = load_trusted_baseline_from_git(repo_root, trusted_base)
+            if is_bootstrap:
+                # Bootstrap mode: trusted commit predates legacy-baseline.json
+                # Local baseline on disk is the candidate bootstrap baseline
+                if effective_baseline and effective_baseline.exists():
+                    local_data = load_baseline_file(effective_baseline)
+                    if local_data is not None:
+                        integrity_errs = validate_baseline_integrity(local_data, effective_baseline)
+                        for err in integrity_errs:
+                            fp = make_fingerprint("BASE-001", "baseline", str(effective_baseline))
+                            raw_findings.append(
+                                ValidationFinding(
+                                    rule_id="BASE-001",
+                                    dataset_id="baseline",
+                                    file_path=str(effective_baseline),
+                                    field_path="<baseline>",
+                                    severity=SEVERITY_FATAL_ERROR,
+                                    message=err,
+                                    fingerprint=fp,
+                                    blocks_validation=True,
+                                )
+                            )
+                        baseline_data = local_data
+            elif trusted_git_data is not None:
+                # Validate trusted Git baseline integrity
+                t_errs = validate_baseline_integrity(trusted_git_data, f"{trusted_base}:data/legacy-baseline.json")
+                for err in t_errs:
+                    fp = make_fingerprint("BASE-001", "baseline", f"{trusted_base}:data/legacy-baseline.json")
+                    raw_findings.append(
+                        ValidationFinding(
+                            rule_id="BASE-001",
+                            dataset_id="baseline",
+                            file_path=str(effective_baseline),
+                            field_path="<baseline>",
+                            severity=SEVERITY_FATAL_ERROR,
+                            message=f"Trusted baseline integrity error: {err}",
+                            fingerprint=fp,
+                            blocks_validation=True,
+                        )
+                    )
+
+                # Check proposed baseline on disk against trusted Git baseline
+                if effective_baseline and effective_baseline.exists():
+                    local_data = load_baseline_file(effective_baseline)
+                    if local_data is not None:
+                        l_errs = validate_baseline_integrity(local_data, effective_baseline)
+                        for err in l_errs:
+                            fp = make_fingerprint("BASE-001", "baseline", str(effective_baseline))
+                            raw_findings.append(
+                                ValidationFinding(
+                                    rule_id="BASE-001",
+                                    dataset_id="baseline",
+                                    file_path=str(effective_baseline),
+                                    field_path="<baseline>",
+                                    severity=SEVERITY_FATAL_ERROR,
+                                    message=err,
+                                    fingerprint=fp,
+                                    blocks_validation=True,
+                                )
+                            )
+                        mono_errs = check_baseline_subset_monotonicity(
+                            local_data,
+                            trusted_git_data,
+                            source_name=f"Proposed baseline '{effective_baseline}'",
+                        )
+                        for err in mono_errs:
+                            fp = make_fingerprint("BASE-002", "baseline", str(effective_baseline))
+                            raw_findings.append(
+                                ValidationFinding(
+                                    rule_id="BASE-002",
+                                    dataset_id="baseline",
+                                    file_path=str(effective_baseline),
+                                    field_path="<baseline>",
+                                    severity=SEVERITY_FATAL_ERROR,
+                                    message=err,
+                                    fingerprint=fp,
+                                    blocks_validation=True,
+                                )
+                            )
+
+                # Ratchet strictly checks against authoritative trusted Git baseline
+                baseline_data = trusted_git_data
+        except GitError as exc:
+            fp = make_fingerprint("GIT-002", "git", "<git>")
+            raw_findings.append(
+                ValidationFinding(
+                    rule_id="GIT-002",
+                    dataset_id="git",
+                    file_path=str(repo_root),
+                    field_path="<git>",
+                    severity=SEVERITY_FATAL_ERROR,
+                    message=f"Failed to load trusted baseline from git at '{trusted_base}': {exc}",
+                    fingerprint=fp,
+                    blocks_validation=True,
+                )
+            )
+    elif ratchet:
+        if effective_baseline and effective_baseline.exists():
+            local_data = load_baseline_file(effective_baseline)
+            if local_data is not None:
+                integrity_errs = validate_baseline_integrity(local_data, effective_baseline)
+                for err in integrity_errs:
+                    fp = make_fingerprint("BASE-001", "baseline", str(effective_baseline))
+                    raw_findings.append(
+                        ValidationFinding(
+                            rule_id="BASE-001",
+                            dataset_id="baseline",
+                            file_path=str(effective_baseline),
+                            field_path="<baseline>",
+                            severity=SEVERITY_FATAL_ERROR,
+                            message=err,
+                            fingerprint=fp,
+                            blocks_validation=True,
+                        )
+                    )
+                baseline_data = local_data
+    else:
+        if effective_baseline and effective_baseline.exists():
+            baseline_data = load_baseline_file(effective_baseline)
 
     evaluated_findings, metrics = evaluate_ratchet(
         findings=raw_findings,
@@ -1649,6 +2073,14 @@ def validate_all_datasets(
     # Count passed files (files without blocking findings)
     files_with_blocking = {f.file_path for f in evaluated_findings if f.blocks_validation}
     total_passed = len(files) - len(files_with_blocking)
+
+    # Clean passed: files with zero fatal errors or ratchetable warnings
+    files_with_violations = {
+        f.file_path for f in evaluated_findings
+        if f.severity in (SEVERITY_FATAL_ERROR, SEVERITY_RATCHETABLE_WARNING)
+    }
+    clean_passed = len(files) - len(files_with_violations)
+    metrics["clean_passed"] = clean_passed
 
     if not return_findings:
         blocking_errors = [str(f) for f in evaluated_findings if f.blocks_validation]
@@ -1739,15 +2171,68 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Display detailed diagnostic output.",
     )
+    parser.add_argument(
+        "--repo-root",
+        type=Path,
+        default=REPO_ROOT,
+        help=f"Path to repository root (default: {REPO_ROOT})",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Override safety protections (e.g. baseline overwrite protection or commit restrictions).",
+    )
+    parser.add_argument(
+        "--allow-bootstrap-override",
+        action="store_true",
+        help="Allow baseline initialization on commits other than BOOTSTRAP_COMMIT (for testing).",
+    )
+    parser.add_argument(
+        "--allow-partial-scan",
+        action="store_true",
+        help="Allow baseline initialization or update on catalogs with fewer than 875 datasets (for testing).",
+    )
 
     args = parser.parse_args(argv)
+
+    effective_repo_root = args.repo_root
+    if args.repo_root == REPO_ROOT and args.data_dir != DEFAULT_DATA_DIR:
+        candidate = args.data_dir.resolve()
+        for parent in [candidate, *candidate.parents]:
+            if (parent / ".git").exists():
+                effective_repo_root = parent
+                break
 
     target_files = [Path(f) for f in args.files] if args.files else None
 
     # Handle --init-baseline
     if args.init_baseline:
-        commit_sha = get_current_git_commit(REPO_ROOT)
-        total, passed, findings, _ = validate_all_datasets(
+        if target_files:
+            print("Error: Cannot initialize baseline with a partial file list. Full catalog scan is required.", file=sys.stderr)
+            return 1
+
+        if args.baseline.exists() and not args.force:
+            print(
+                f"Error: Baseline file '{args.baseline}' already exists. "
+                "Baseline re-initialization is prohibited to prevent tampering. "
+                "Use --update-baseline to prune resolved violations, or --force if authorized.",
+                file=sys.stderr,
+            )
+            return 1
+
+        current_sha = get_current_git_commit(effective_repo_root)
+        if (
+            not args.allow_bootstrap_override
+            and not (current_sha.startswith(BOOTSTRAP_COMMIT) or BOOTSTRAP_COMMIT.startswith(current_sha))
+        ):
+            print(
+                f"Error: Baseline initialization is restricted to bootstrap commit '{BOOTSTRAP_COMMIT}'. "
+                f"Current commit is '{current_sha}'. Unauthorized baseline initialization is blocked.",
+                file=sys.stderr,
+            )
+            return 1
+
+        total, passed, findings, metrics = validate_all_datasets(
             data_dir=args.data_dir,
             schema_path=args.schema,
             target_files=target_files,
@@ -1755,14 +2240,125 @@ def main(argv: list[str] | None = None) -> int:
             strict=False,
             verbose=args.verbose,
             return_findings=True,
+            repo_root=effective_repo_root,
         )
+
+        is_production_catalog = (
+            args.data_dir.resolve() == DEFAULT_DATA_DIR.resolve()
+            or (
+                str(args.data_dir).rstrip("/").endswith("data/datasets")
+                and (effective_repo_root / "data" / "datasets").resolve() == args.data_dir.resolve()
+            )
+        )
+        if is_production_catalog and total < 875 and not args.allow_partial_scan and not args.force:
+            print(
+                f"Error: Baseline initialization requires full catalog scan (expected at least 875 datasets, got {total}).",
+                file=sys.stderr,
+            )
+            return 1
+
+        if metrics.get("fatal_errors", 0) > 0:
+            print(
+                f"Error: Cannot initialize baseline while fatal errors exist ({metrics['fatal_errors']} fatal error(s)).",
+                file=sys.stderr,
+            )
+            return 1
+
         ratchetable = [f for f in findings if f.severity == SEVERITY_RATCHETABLE_WARNING]
-        base_data = generate_baseline_data(ratchetable, commit_sha=commit_sha)
+        base_data = generate_baseline_data(ratchetable, commit_sha=current_sha)
         write_baseline_file(args.baseline, base_data)
         print(f"Initialized legacy baseline at '{args.baseline}':")
         print(f"  Total violations: {base_data['total_violations']}")
         print(f"  Violation counts by rule: {base_data['violation_counts_by_rule']}")
-        print(f"  Authoritative commit: {commit_sha}")
+        print(f"  Authoritative commit: {current_sha}")
+        return 0
+
+    # Handle --update-baseline
+    if args.update_baseline:
+        if target_files:
+            print("Error: Cannot update baseline with a partial file list. Full catalog scan is required.", file=sys.stderr)
+            return 1
+
+        trusted_data = None
+        if args.trusted_base:
+            try:
+                trusted_data, is_bootstrap = load_trusted_baseline_from_git(effective_repo_root, args.trusted_base)
+                if is_bootstrap:
+                    trusted_data = load_baseline_file(args.baseline)
+            except GitError as exc:
+                print(f"Error: Failed to load trusted baseline from git at '{args.trusted_base}': {exc}", file=sys.stderr)
+                return 1
+        else:
+            trusted_data = load_baseline_file(args.baseline)
+
+        if not trusted_data:
+            print(f"Error: Cannot update baseline: existing baseline '{args.baseline}' not found.", file=sys.stderr)
+            return 1
+
+        int_errs = validate_baseline_integrity(trusted_data, str(args.baseline))
+        if int_errs:
+            print("Error: Trusted baseline file has integrity errors:", file=sys.stderr)
+            for e in int_errs:
+                print(f"  ✗ {e}", file=sys.stderr)
+            return 1
+
+        total, passed, findings, metrics = validate_all_datasets(
+            data_dir=args.data_dir,
+            schema_path=args.schema,
+            target_files=target_files,
+            ratchet=False,
+            strict=False,
+            verbose=args.verbose,
+            return_findings=True,
+            repo_root=effective_repo_root,
+        )
+
+        is_production_catalog = (
+            args.data_dir.resolve() == DEFAULT_DATA_DIR.resolve()
+            or (
+                str(args.data_dir).rstrip("/").endswith("data/datasets")
+                and (effective_repo_root / "data" / "datasets").resolve() == args.data_dir.resolve()
+            )
+        )
+        if is_production_catalog and total < 875 and not args.allow_partial_scan and not args.force:
+            print(
+                f"Error: Baseline update requires full catalog scan (expected at least 875 datasets, got {total}).",
+                file=sys.stderr,
+            )
+            return 1
+
+        if metrics.get("fatal_errors", 0) > 0:
+            print(
+                f"Error: Cannot update baseline while fatal errors exist ({metrics['fatal_errors']} fatal error(s)).",
+                file=sys.stderr,
+            )
+            return 1
+
+        current_ratchetable = [f for f in findings if f.severity == SEVERITY_RATCHETABLE_WARNING]
+        current_data = generate_baseline_data(current_ratchetable, commit_sha="candidate")
+
+        mono_errs = check_baseline_subset_monotonicity(
+            current_data,
+            trusted_data,
+            source_name="Catalog scan findings",
+        )
+        if mono_errs:
+            print("Error: Baseline update failed! Baseline expansion / exception substitution is strictly prohibited.", file=sys.stderr)
+            for e in mono_errs:
+                print(f"  ✗ {e}", file=sys.stderr)
+            return 1
+
+        current_commit = get_current_git_commit(effective_repo_root)
+        updated_data = generate_baseline_data(current_ratchetable, commit_sha=current_commit)
+        write_baseline_file(args.baseline, updated_data)
+
+        trusted_total = trusted_data.get("total_violations", 0)
+        updated_total = updated_data.get("total_violations", 0)
+        pruned_count = trusted_total - updated_total
+        print(f"Updated legacy baseline at '{args.baseline}':")
+        print(f"  Previous violations: {trusted_total}")
+        print(f"  New violations total: {updated_total}")
+        print(f"  Pruned/resolved: {pruned_count}")
         return 0
 
     # Handle standard validation
@@ -1776,36 +2372,8 @@ def main(argv: list[str] | None = None) -> int:
         strict=args.strict,
         verbose=args.verbose,
         return_findings=True,
+        repo_root=effective_repo_root,
     )
-
-    # Handle --update-baseline
-    if args.update_baseline:
-        trusted_data = load_baseline_file(args.baseline)
-        if not trusted_data:
-            print(f"Error: Cannot update baseline: existing baseline '{args.baseline}' not found.", file=sys.stderr)
-            return 1
-
-        trusted_fps = {v["fingerprint"] for v in trusted_data.get("violations", [])}
-        current_ratchetable = [f for f in findings if f.severity == SEVERITY_RATCHETABLE_WARNING]
-        current_fps = {f.fingerprint for f in current_ratchetable}
-
-        # Check subset rule: new violations cannot be added to baseline!
-        added_fps = current_fps - trusted_fps
-        if added_fps:
-            print("Error: Baseline update failed! Baseline expansion / exception substitution is strictly prohibited.", file=sys.stderr)
-            print(f"Attempted to add {len(added_fps)} new violation(s) to baseline:", file=sys.stderr)
-            for afp in sorted(added_fps):
-                print(f"  ✗ {afp}", file=sys.stderr)
-            return 1
-
-        commit_sha = get_current_git_commit(REPO_ROOT)
-        updated_data = generate_baseline_data(current_ratchetable, commit_sha=commit_sha)
-        write_baseline_file(args.baseline, updated_data)
-        print(f"Updated legacy baseline at '{args.baseline}':")
-        print(f"  Previous violations: {len(trusted_fps)}")
-        print(f"  New violations total: {updated_data['total_violations']}")
-        print(f"  Pruned/resolved: {len(trusted_fps) - len(current_fps)}")
-        return 0
 
     # JSON output if requested
     if args.json_output:

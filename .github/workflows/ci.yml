@@ -49,10 +49,22 @@ jobs:
 
       - name: Run dataset metadata validation
         env:
+          EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [ -n "$BASE_REF" ]; then
-            python3 scripts/validate_datasets.py --ratchet --summary --annotations --trusted-base "origin/$BASE_REF"
+          TRUSTED_BASE=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ]; then
+            TRUSTED_BASE="$PR_BASE_SHA"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE_SHA" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            TRUSTED_BASE="$PUSH_BEFORE_SHA"
+          elif [ -n "$BASE_REF" ]; then
+            TRUSTED_BASE="origin/$BASE_REF"
+          fi
+
+          if [ -n "$TRUSTED_BASE" ]; then
+            python3 scripts/validate_datasets.py --ratchet --summary --annotations --trusted-base "$TRUSTED_BASE"
           else
             python3 scripts/validate_datasets.py --ratchet --summary --annotations
           fi
