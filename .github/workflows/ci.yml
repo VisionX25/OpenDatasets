@@ -12,18 +12,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   python-validation:
     name: Python Metadata Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
         with:
           python-version: '3.11'
           cache: pip
@@ -33,6 +38,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-lock.txt
+
+      - name: Run Python dependency vulnerability audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-lock.txt
+
+      - name: Run Ruff lint check
+        run: |
+          pip install ruff
+          ruff check scripts/ tests/
 
       - name: Check for dataset changes
         id: dataset-changes
@@ -117,7 +132,7 @@ jobs:
 
       - name: Upload dataset audit artifacts (7-day retention)
         if: always() && steps.dataset-changes.outputs.should_audit == 'true' && steps.audit-budget.outputs.within_budget == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
           name: dataset-audits-${{ github.run_id }}
           path: ${{ runner.temp }}/audit-reports/
@@ -139,19 +154,20 @@ jobs:
   frontend-quality:
     name: Frontend Quality & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Set up Python 3.11 for catalog prebuild
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
         with:
           python-version: '3.11'
           cache: pip
@@ -165,6 +181,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run frontend dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
 
       - name: Run frontend unit tests
         working-directory: frontend

@@ -1,0 +1,83 @@
+name: Nightly Heavy Validation
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-heavy
+  cancel-in-progress: true
+
+jobs:
+  heavy-suite:
+    name: Heavy Tests & Exhaustive Brute-Force Equivalence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+
+      - name: Execute heavy pytest suite
+        run: pytest -m heavy --durations=10
+
+      - name: Execute brute-force candidate blocking equivalence verification
+        run: |
+          python3 scripts/audit_semantic_duplicates.py \
+            --verify-equivalence \
+            --output-json "$RUNNER_TEMP/semantic-duplicate-report.json" \
+            --output-md "$RUNNER_TEMP/semantic-duplicate-summary.md"
+
+      - name: Execute repository health audit with benchmark
+        run: |
+          python3 scripts/repo_health.py \
+            --format both \
+            --json-output "$RUNNER_TEMP/repo-health.json" \
+            --markdown-output "$RUNNER_TEMP/repo-health.md" \
+            --benchmark \
+            --run-validation
+
+      - name: Publish reports to step summary
+        if: always()
+        run: |
+          echo "## Nightly Heavy Validation Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "Execution Date: $(date -u +%Y-%m-%d)" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/semantic-duplicate-summary.md" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/semantic-duplicate-summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$RUNNER_TEMP/repo-health.md" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/repo-health.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload nightly artifacts (7-day retention)
+        if: always()
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: nightly-heavy-reports-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/semantic-duplicate-report.json
+            ${{ runner.temp }}/semantic-duplicate-summary.md
+            ${{ runner.temp }}/repo-health.json
+            ${{ runner.temp }}/repo-health.md
+          retention-days: 7
+          if-no-files-found: warn
