@@ -1475,6 +1475,39 @@ def get_authoritative_dataset_files(repo_root: Path, commit_sha: str) -> set[str
         raise GitError(f"Failed to list dataset files at commit '{commit_sha}': {stderr}") from err
 
 
+def resolve_target_bootstrap(
+    repo_root: Path,
+    test_bootstrap_commit: str | None = None,
+) -> str:
+    """Resolve the authorized bootstrap commit.
+
+    In production execution (the OpenDatasets repository, normal CLI, or CI execution),
+    testing overrides are strictly isolated and BOOTSTRAP_COMMIT is unconditionally enforced.
+    Testing overrides (argument or env var) are only honored when operating on an isolated
+    non-production test repository within a test runner.
+    """
+    is_production_repo = (
+        repo_root.resolve() == REPO_ROOT.resolve()
+        or (repo_root / "data" / "datasets").resolve() == DEFAULT_DATA_DIR.resolve()
+    )
+    is_ci = bool(os.environ.get("GITHUB_ACTIONS") or os.environ.get("CI"))
+    is_pytest = bool(os.environ.get("PYTEST_CURRENT_TEST"))
+
+    # Production execution: strictly isolate and enforce authoritative BOOTSTRAP_COMMIT
+    if is_production_repo or (is_ci and not is_pytest):
+        return BOOTSTRAP_COMMIT
+
+    # Non-production execution within a test runner:
+    if is_pytest:
+        if test_bootstrap_commit:
+            return test_bootstrap_commit
+        env_override = os.environ.get("_OPENDATASETS_TEST_BOOTSTRAP_COMMIT")
+        if env_override:
+            return env_override
+
+    return BOOTSTRAP_COMMIT
+
+
 def load_trusted_baseline_from_git(
     repo_root: Path,
     trusted_base: str,
@@ -1490,7 +1523,7 @@ def load_trusted_baseline_from_git(
           raises GitError (fails closed).
     """
     base_sha = resolve_git_commit(repo_root, trusted_base)
-    target_bootstrap = test_bootstrap_commit or os.environ.get("_OPENDATASETS_TEST_BOOTSTRAP_COMMIT") or BOOTSTRAP_COMMIT
+    target_bootstrap = resolve_target_bootstrap(repo_root, test_bootstrap_commit)
 
     # Check if this commit is the authorized bootstrap commit
     if base_sha == target_bootstrap or (len(base_sha) >= 7 and target_bootstrap.startswith(base_sha)):
@@ -1501,7 +1534,10 @@ def load_trusted_baseline_from_git(
             capture_output=True,
             text=True,
         )
-        if check_res.returncode == 0 and check_res.stdout.strip():
+        if check_res.returncode != 0:
+            stderr = check_res.stderr.strip() if check_res.stderr else f"Exit code {check_res.returncode}"
+            raise GitError(f"Failed to check baseline existence at bootstrap commit '{base_sha}': {stderr}")
+        if check_res.stdout.strip():
             raise GitError(
                 f"Bootstrap commit '{base_sha}' unexpectedly contains 'data/legacy-baseline.json'. "
                 "Bootstrap is only permitted when no historical baseline exists."
@@ -2173,7 +2209,7 @@ def validate_all_datasets(
             )
             if is_bootstrap:
                 # Complete Bootstrap Verification
-                target_bootstrap = test_bootstrap_commit or os.environ.get("_OPENDATASETS_TEST_BOOTSTRAP_COMMIT") or BOOTSTRAP_COMMIT
+                target_bootstrap = resolve_target_bootstrap(repo_root, test_bootstrap_commit)
 
                 # Check exact dataset membership and blob equality with bootstrap commit
                 try:
@@ -2209,7 +2245,10 @@ def validate_all_datasets(
                     capture_output=True,
                     text=True,
                 )
-                if res_diff.returncode == 0 and res_diff.stdout.strip():
+                if res_diff.returncode != 0:
+                    stderr = res_diff.stderr.strip() if res_diff.stderr else f"Exit code {res_diff.returncode}"
+                    raise GitError(f"Failed to check dataset differences against bootstrap commit '{target_bootstrap}': {stderr}")
+                if res_diff.stdout.strip():
                     fp = make_fingerprint("BOOT-001", "bootstrap", "<bootstrap>")
                     raw_findings.append(
                         ValidationFinding(
@@ -2525,7 +2564,7 @@ def main(argv: list[str] | None = None, _test_bootstrap_commit: str | None = Non
             )
             return 1
 
-        target_bootstrap = _test_bootstrap_commit or os.environ.get("_OPENDATASETS_TEST_BOOTSTRAP_COMMIT") or BOOTSTRAP_COMMIT
+        target_bootstrap = resolve_target_bootstrap(effective_repo_root, _test_bootstrap_commit)
 
         current_sha = get_current_git_commit(effective_repo_root)
         if not (current_sha.startswith(target_bootstrap) or target_bootstrap.startswith(current_sha)):

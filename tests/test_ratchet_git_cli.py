@@ -35,11 +35,14 @@ import pytest
 from scripts.validate_datasets import (
     BOOTSTRAP_COMMIT,
     MAX_GITHUB_ANNOTATIONS,
+    GitError,
     ValidationFinding,
     escape_github_data,
     escape_github_property,
     format_github_annotations,
+    load_trusted_baseline_from_git,
     main,
+    resolve_target_bootstrap,
     validate_all_datasets,
     write_baseline_file,
 )
@@ -772,3 +775,85 @@ def test_exact_changed_file_path_matching(tmp_path: Path, minimal_schema_file: P
     )
     # Both are now changed / blocking
     assert metrics_r["blocking_findings"] >= 2
+
+
+def test_bootstrap_baseline_existence_nonzero_exit_raises_git_error(git_repo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-zero git ls-tree exit code during bootstrap existence verification must raise GitError."""
+    real_run = subprocess.run
+
+    def mock_run(cmd: list[str] | Any, *args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        if isinstance(cmd, list) and len(cmd) > 1 and cmd[0] == "git" and cmd[1] == "ls-tree":
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=128,
+                stdout="",
+                stderr="fatal: corrupt packfile",
+            )
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", mock_run)
+
+    with pytest.raises(GitError, match="Failed to check baseline existence at bootstrap commit"):
+        load_trusted_baseline_from_git(
+            git_repo["repo_dir"],
+            trusted_base=git_repo["base_commit"],
+            test_bootstrap_commit=git_repo["base_commit"],
+        )
+
+
+def test_bootstrap_dataset_immutability_nonzero_diff_fails_validation(git_repo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-zero git diff exit code during bootstrap verification must fail validation."""
+    real_run = subprocess.run
+
+    def mock_run(cmd: list[str] | Any, *args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        if isinstance(cmd, list) and len(cmd) > 1 and cmd[0] == "git" and cmd[1] == "diff":
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=128,
+                stdout="",
+                stderr="fatal: unable to read tree object",
+            )
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", mock_run)
+
+    total, passed, findings, metrics = validate_all_datasets(
+        data_dir=git_repo["data_dir"],
+        schema_path=git_repo["schema_path"],
+        baseline_path=git_repo["baseline_path"],
+        trusted_base=git_repo["base_commit"],
+        ratchet=True,
+        return_findings=True,
+        repo_root=git_repo["repo_dir"],
+        test_bootstrap_commit=git_repo["base_commit"],
+    )
+    # Must fail closed with a fatal GIT-002 error
+    assert metrics["blocking_findings"] >= 1
+    assert any(f.rule_id == "GIT-002" and "Failed to check dataset differences" in f.message for f in findings)
+
+
+def test_env_bootstrap_override_isolated_from_production(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """_OPENDATASETS_TEST_BOOTSTRAP_COMMIT must be isolated from production and normal execution."""
+    from scripts.validate_datasets import REPO_ROOT
+
+    fake_commit = "deadbeef1234deadbeef1234deadbeef1234dead"
+    monkeypatch.setenv("_OPENDATASETS_TEST_BOOTSTRAP_COMMIT", fake_commit)
+
+    # 1. On production repository, testing env override is unconditionally rejected
+    assert resolve_target_bootstrap(REPO_ROOT) == BOOTSTRAP_COMMIT
+
+    # 2. In normal CLI execution (PYTEST_CURRENT_TEST absent), env override is rejected
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    temp_repo = tmp_path / "temp_repo"
+    temp_repo.mkdir()
+    assert resolve_target_bootstrap(temp_repo) == BOOTSTRAP_COMMIT
+
+    # 3. In CI execution without test runner (GITHUB_ACTIONS=true, PYTEST_CURRENT_TEST absent)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert resolve_target_bootstrap(temp_repo) == BOOTSTRAP_COMMIT
+
+    # 4. Inside test runner on non-production repo, env override is honored
+    monkeypatch.setenv("PYTEST_CURRENT_TEST", "tests/test_ratchet_git_cli.py::dummy_test")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert resolve_target_bootstrap(temp_repo) == fake_commit
+
