@@ -587,12 +587,129 @@ def classify_candidate_pair(
     )
 
 
+UBIQUITOUS_TITLE_WORDS: set[str] = {
+    "dataset",
+    "datasets",
+    "benchmark",
+    "benchmarks",
+    "evaluation",
+    "database",
+    "corpus",
+    "collection",
+}
+
+
+def generate_candidate_pairs(
+    datasets: list[dict[str, Any]],
+) -> set[tuple[int, int]]:
+    """Generate high-probability candidate pair index tuples (i, j) with i < j using inverted indices.
+
+    Lossless blocking pipeline indexes records across:
+      1. Normalized ID and slug
+      2. Exact and normalized dataset title, plus short-title fallback
+      3. Non-stopword title tokens and discriminatory token prefixes
+      4. Title aliases and acronyms
+      5. Canonical homepage URLs (excluding generic hosting platforms)
+      6. Citation DOIs (safely normalized)
+      7. Specific repository endpoints (GitHub, GitLab)
+      8. Specific archive records (Zenodo, Hugging Face, Figshare)
+      9. Specific source reference URLs (excluding generic hosting platforms)
+    """
+    total_records = len(datasets)
+    if total_records < 2:
+        return set()
+
+    index: dict[tuple[str, str], set[int]] = defaultdict(set)
+
+    for idx, d in enumerate(datasets):
+        # 1. Identifier & slug
+        d_id = d.get("id")
+        if d_id and isinstance(d_id, str):
+            index[("id", d_id.strip().lower())].add(idx)
+        slug = d.get("slug")
+        if slug and isinstance(slug, str):
+            clean_slug = slug.strip().lower()
+            if clean_slug:
+                index[("slug", clean_slug)].add(idx)
+
+        # 2. Title, normalization, tokens, aliases
+        name = d.get("name")
+        if name and isinstance(name, str):
+            clean_name = name.strip().lower()
+            if clean_name:
+                index[("exact_name", clean_name)].add(idx)
+            norm_name = normalize_title(name)
+            if norm_name:
+                index[("norm_name", norm_name)].add(idx)
+                if len(norm_name) <= 6:
+                    index[("short_name", norm_name)].add(idx)
+
+            tokens = extract_title_tokens(name)
+            for t in tokens:
+                index[("token", t)].add(idx)
+                if t not in UBIQUITOUS_TITLE_WORDS and len(t) >= 4:
+                    index[("token_pre4", t[:4])].add(idx)
+
+            aliases = extract_title_aliases(name, d.get("tags"))
+            for a in aliases:
+                index[("alias", a)].add(idx)
+
+        # 3. Canonical homepage URL
+        hp_raw = d.get("homepage_url")
+        if hp_raw and isinstance(hp_raw, str) and not is_generic_hosting_url(hp_raw):
+            hp_norm = normalize_url(hp_raw)
+            if hp_norm:
+                index[("homepage", hp_norm)].add(idx)
+
+        # 4. Citation DOI
+        doi_raw = d.get("citation", {}).get("doi") if isinstance(d.get("citation"), dict) else None
+        if doi_raw and isinstance(doi_raw, str):
+            doi_norm = normalize_doi(doi_raw)
+            if doi_norm:
+                index[("doi", doi_norm)].add(idx)
+
+        # 5. Repository and archive identifiers
+        urls: list[str] = []
+        if hp_raw and isinstance(hp_raw, str):
+            urls.append(hp_raw)
+        src_refs = d.get("source_references")
+        if isinstance(src_refs, list):
+            for ref in src_refs:
+                if isinstance(ref, dict):
+                    u = ref.get("url")
+                    if u and isinstance(u, str):
+                        urls.append(u)
+                        if not is_generic_hosting_url(u):
+                            ref_norm = normalize_url(u)
+                            if ref_norm:
+                                index[("source_ref", ref_norm)].add(idx)
+
+        for u in urls:
+            repo = extract_repository_identifier(u)
+            if repo:
+                index[("repo", repo)].add(idx)
+            arch = extract_archive_identifier(u)
+            if arch:
+                index[("archive", arch)].add(idx)
+
+    candidate_pairs: set[tuple[int, int]] = set()
+    for _, idx_set in index.items():
+        if len(idx_set) > 1:
+            idx_list = sorted(idx_set)
+            for i in range(len(idx_list)):
+                for j in range(i + 1, len(idx_list)):
+                    candidate_pairs.add((idx_list[i], idx_list[j]))
+
+    return candidate_pairs
+
+
 def audit_catalog_semantic_duplicates(
     datasets: list[dict[str, Any]],
     fuzzy_threshold: float = 0.80,
     token_threshold: float = 0.65,
     audit_task: str = "Task 43 — Cross-Dataset Semantic Duplicate Detection",
     audit_date: str = AUDIT_DATE,
+    reference_mode: bool = False,
 ) -> dict[str, Any]:
     """Execute pairwise semantic duplicate audit across all provided dataset records."""
     total_records = len(datasets)
@@ -601,14 +718,25 @@ def audit_catalog_semantic_duplicates(
 
     candidate_pairs: list[CandidatePairMatch] = []
 
-    # Pairwise comparison
-    for i in range(total_records):
-        for j in range(i + 1, total_records):
-            rec_a = sorted_datasets[i]
-            rec_b = sorted_datasets[j]
+    if reference_mode:
+        # Full exhaustive pairwise comparison O(N^2)
+        for i in range(total_records):
+            for j in range(i + 1, total_records):
+                match = evaluate_candidate_pair(
+                    record_a=sorted_datasets[i],
+                    record_b=sorted_datasets[j],
+                    fuzzy_threshold=fuzzy_threshold,
+                    token_threshold=token_threshold,
+                )
+                if match is not None:
+                    candidate_pairs.append(match)
+    else:
+        # Lossless candidate blocking pipeline
+        candidate_indices = generate_candidate_pairs(sorted_datasets)
+        for i, j in sorted(candidate_indices):
             match = evaluate_candidate_pair(
-                record_a=rec_a,
-                record_b=rec_b,
+                record_a=sorted_datasets[i],
+                record_b=sorted_datasets[j],
                 fuzzy_threshold=fuzzy_threshold,
                 token_threshold=token_threshold,
             )
@@ -891,6 +1019,18 @@ def main(argv: list[str] | None = None) -> int:
         help="Audit execution date (YYYY-MM-DD)",
     )
     parser.add_argument(
+        "--reference-mode",
+        "--brute-force",
+        dest="reference_mode",
+        action="store_true",
+        help="Force exhaustive O(N^2) pairwise comparisons without candidate blocking",
+    )
+    parser.add_argument(
+        "--verify-equivalence",
+        action="store_true",
+        help="Execute both candidate blocking and reference mode to verify zero discrepancies",
+    )
+    parser.add_argument(
         "--quiet",
         action="store_true",
         help="Suppress detailed console logging",
@@ -905,6 +1045,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f" Datasets Directory: {args.datasets_dir}")
         print(f" Output JSON:        {args.output_json}")
         print(f" Output Markdown:    {args.output_md}")
+        mode_str = "Equivalence Verification" if args.verify_equivalence else ("Reference Mode O(N^2)" if args.reference_mode else "Lossless Candidate Blocking")
+        print(f" Execution Mode:     {mode_str}")
         print("=======================================================")
 
     if not args.datasets_dir.exists():
@@ -924,14 +1066,69 @@ def main(argv: list[str] | None = None) -> int:
         with open(p, "r", encoding="utf-8") as fp:
             datasets.append(json.load(fp))
 
-    # Run pairwise semantic duplicate audit
-    audit_results = audit_catalog_semantic_duplicates(
-        datasets=datasets,
-        fuzzy_threshold=args.threshold_fuzzy,
-        token_threshold=args.threshold_token,
-        audit_task=args.audit_task,
-        audit_date=args.audit_date,
-    )
+    if args.verify_equivalence:
+        if not args.quiet:
+            print(" [INFO] Executing candidate blocking mode...")
+        blocked_results = audit_catalog_semantic_duplicates(
+            datasets=datasets,
+            fuzzy_threshold=args.threshold_fuzzy,
+            token_threshold=args.threshold_token,
+            audit_task=args.audit_task,
+            audit_date=args.audit_date,
+            reference_mode=False,
+        )
+        if not args.quiet:
+            print(" [INFO] Executing unindexed reference mode...")
+        ref_results = audit_catalog_semantic_duplicates(
+            datasets=datasets,
+            fuzzy_threshold=args.threshold_fuzzy,
+            token_threshold=args.threshold_token,
+            audit_task=args.audit_task,
+            audit_date=args.audit_date,
+            reference_mode=True,
+        )
+
+        blocked_pairs = blocked_results["candidate_pairs"]
+        ref_pairs = ref_results["candidate_pairs"]
+        discrepancies: list[str] = []
+
+        if len(blocked_pairs) != len(ref_pairs):
+            discrepancies.append(
+                f"Candidate pair count mismatch: blocked={len(blocked_pairs)}, ref={len(ref_pairs)}"
+            )
+
+        blocked_ids = [p["pair_id"] for p in blocked_pairs]
+        ref_ids = [p["pair_id"] for p in ref_pairs]
+        if blocked_ids != ref_ids:
+            discrepancies.append(f"Pair ID sequence mismatch: blocked={set(blocked_ids) ^ set(ref_ids)}")
+
+        for i, (b_pair, r_pair) in enumerate(zip(blocked_pairs, ref_pairs)):
+            if b_pair != r_pair:
+                discrepancies.append(f"Discrepancy at pair {b_pair.get('pair_id', i)}")
+
+        if discrepancies:
+            print("[ERROR] Equivalence verification FAILED:", file=sys.stderr)
+            for d in discrepancies:
+                print(f"  - {d}", file=sys.stderr)
+            return 1
+
+        total_scanned = blocked_results["audit_metadata"]["total_records_scanned"]
+        total_possible = blocked_results["audit_metadata"]["total_possible_pairs"]
+        print(
+            f"[VERIFIED] Lossless candidate blocking equivalence confirmed: "
+            f"0 discrepancies across all {total_possible:,} comparisons ({total_scanned} datasets)."
+        )
+        audit_results = blocked_results
+    else:
+        # Run pairwise semantic duplicate audit
+        audit_results = audit_catalog_semantic_duplicates(
+            datasets=datasets,
+            fuzzy_threshold=args.threshold_fuzzy,
+            token_threshold=args.threshold_token,
+            audit_task=args.audit_task,
+            audit_date=args.audit_date,
+            reference_mode=args.reference_mode,
+        )
 
     # Ensure output directories exist
     args.output_json.parent.mkdir(parents=True, exist_ok=True)

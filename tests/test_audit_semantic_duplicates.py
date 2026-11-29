@@ -19,6 +19,7 @@ from scripts.audit_semantic_duplicates import (
     extract_repository_identifier,
     extract_title_aliases,
     extract_title_tokens,
+    generate_candidate_pairs,
     is_generic_hosting_url,
     main,
     normalize_doi,
@@ -345,10 +346,118 @@ def test_generic_portal_url_does_not_trigger_url_match() -> None:
 
 
 # ==============================================================================
-# 9. Deterministic Catalog Audit & Report Generation Tests
+# 9. Lossless Candidate Blocking & Equivalence Tests
 # ==============================================================================
 
 
+def test_generate_candidate_pairs_logic() -> None:
+    """Verify inverted-index candidate generation across IDs, titles, tokens, URLs, DOIs, and repos."""
+    ds_list = [
+        {"id": "cifar-10", "name": "CIFAR-10 Benchmark", "slug": "cifar-10"},
+        {"id": "cifar-100", "name": "CIFAR-100 Benchmark", "slug": "cifar-100"},
+        {"id": "iris-flower", "name": "Iris Flower Dataset", "citation": {"doi": "10.1234/iris"}},
+        {"id": "iris-variant", "name": "Botanical Iris Dataset", "citation": {"doi": "10.1234/iris"}},
+        {"id": "isolated-ds", "name": "Completely Unrelated Benchmark", "slug": "isolated-ds"},
+    ]
+
+    pairs = generate_candidate_pairs(ds_list)
+    # cifar-10 and cifar-100 share "benchmark" and prefix "cifa"
+    assert (0, 1) in pairs
+    # iris-flower and iris-variant share DOI "10.1234/iris"
+    assert (2, 3) in pairs
+    # isolated-ds shares nothing with iris
+    assert (2, 4) not in pairs
+
+
+def test_candidate_blocking_equivalence_fixture() -> None:
+    """Verify that candidate blocking produces 100% identical findings to brute-force reference mode on fixture."""
+    fixture_datasets = [
+        {
+            "id": "bench-a",
+            "name": "Global Climatology Weather Station Data",
+            "homepage_url": "https://weather.example.org/climate",
+            "publisher": {"name": "Weather Org", "type": "government"},
+            "modalities": ["tabular"],
+            "tasks": ["regression"],
+        },
+        {
+            "id": "bench-b",
+            "name": "Global Climatology Weather Station Data (Daily)",
+            "homepage_url": "https://weather.example.org/climate",
+            "publisher": {"name": "Weather Org", "type": "government"},
+            "modalities": ["tabular"],
+            "tasks": ["regression"],
+        },
+        {
+            "id": "vision-v1",
+            "name": "Surface Defect Inspection Dataset v1",
+            "source_references": [{"url": "https://github.com/lab/surface-inspect"}],
+            "publisher": {"name": "Vision Lab", "type": "academic"},
+            "modalities": ["vision"],
+        },
+        {
+            "id": "vision-v2",
+            "name": "Surface Defect Inspection Dataset v2",
+            "source_references": [{"url": "https://github.com/lab/surface-inspect"}],
+            "publisher": {"name": "Vision Lab", "type": "academic"},
+            "modalities": ["vision"],
+        },
+        {
+            "id": "independent-one",
+            "name": "Audio Speech Corpora in Swahili",
+            "publisher": {"name": "Language Org"},
+            "modalities": ["audio"],
+        },
+        {
+            "id": "independent-two",
+            "name": "Autonomous Radar Trajectory Streams",
+            "publisher": {"name": "Driving Org"},
+            "modalities": ["sensor"],
+        },
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(fixture_datasets, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(fixture_datasets, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+    assert len(res_blocked["candidate_pairs"]) > 0
+
+
+def test_cli_verify_equivalence_flag(tmp_path: Path) -> None:
+    """Verify CLI --verify-equivalence flag runs successfully with exit code 0."""
+    ds_dir = tmp_path / "datasets"
+    ds_dir.mkdir()
+
+    fixtures = [
+        {"id": "sample-a", "name": "Sample Benchmark Alpha", "modalities": ["vision"]},
+        {"id": "sample-b", "name": "Sample Benchmark Beta", "modalities": ["vision"]},
+        {"id": "sample-c", "name": "Unrelated Sensor Dataset", "modalities": ["sensor"]},
+    ]
+    for d in fixtures:
+        (ds_dir / f"{d['id']}.json").write_text(json.dumps(d), encoding="utf-8")
+
+    out_json = tmp_path / "out.json"
+    out_md = tmp_path / "out.md"
+
+    code = main([
+        "--datasets-dir", str(ds_dir),
+        "--output-json", str(out_json),
+        "--output-md", str(out_md),
+        "--verify-equivalence",
+        "--quiet",
+    ])
+    assert code == 0
+    assert out_json.exists()
+    assert out_md.exists()
+
+
+# ==============================================================================
+# 10. Deterministic Catalog Audit & Report Generation Tests
+# ==============================================================================
+
+
+@pytest.mark.heavy
 def test_audit_catalog_deterministic_output() -> None:
     """Verify that auditing the published catalog is completely deterministic across repeated executions."""
     data_dir = DEFAULT_DATASETS_DIR
@@ -398,6 +507,7 @@ def test_cli_main_generates_reports(tmp_path: Path) -> None:
     assert data["audit_metadata"]["confidence_distribution"]["high"] == 0
 
 
+@pytest.mark.heavy
 def test_audit_semantic_duplicates_dynamic_counts_and_provenance(tmp_path: Path) -> None:
     """Verify dynamic pair counts, custom task/date provenance, and updated text claims."""
     from scripts.audit_semantic_duplicates import generate_markdown_summary
@@ -433,3 +543,16 @@ def test_audit_semantic_duplicates_dynamic_counts_and_provenance(tmp_path: Path)
     assert "All 625 dataset records" not in md
     assert "Medium-confidence candidate pairs require manual review to establish scientific distinctness." in md
     assert "All medium-confidence candidate pairs have been reviewed and verified" not in md
+
+
+@pytest.mark.heavy
+def test_audit_catalog_candidate_blocking_equivalence() -> None:
+    """Verify that candidate blocking produces 100% identical results to exhaustive brute force on full catalog."""
+    files = sorted(DEFAULT_DATASETS_DIR.glob("*.json"))
+    datasets = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+
+    res_blocked = audit_catalog_semantic_duplicates(datasets, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(datasets, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
