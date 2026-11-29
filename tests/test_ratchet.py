@@ -210,6 +210,7 @@ def test_scenario_d_modified_legacy_dataset_fails_ratchet(tmp_path: Path, valid_
             "schema_version": "1.0",
             "generated_at_commit": "abc1234",
             "total_violations": 1,
+            "violation_counts_by_rule": {"SMP-001": 1},
             "violations": [{"fingerprint": fp, "rule_id": "SMP-001", "dataset_id": ds_id, "file_path": str(dataset_file), "field_path": "sample_count.unit", "message": "msg"}],
         },
     )
@@ -246,8 +247,20 @@ def test_scenario_d_modified_legacy_dataset_fails_ratchet(tmp_path: Path, valid_
 
 def test_scenario_e_resolved_violation_prunes_baseline(tmp_path: Path, valid_dataset_dict: dict[str, Any]) -> None:
     """Scenario E: Fixing a violation passes validation and --update-baseline successfully prunes it."""
-    data_dir = tmp_path / "datasets"
-    data_dir.mkdir()
+    import subprocess
+
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+    subprocess.run(["git", "init", "-b", "main"], cwd=repo_dir, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "ci@example.org"], cwd=repo_dir, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "CI Engine"], cwd=repo_dir, check=True, capture_output=True)
+
+    data_dir = repo_dir / "data" / "datasets"
+    data_dir.mkdir(parents=True)
+    schemas_dir = repo_dir / "schemas"
+    schemas_dir.mkdir(parents=True)
+    schema_dest = schemas_dir / "dataset.v1.schema.json"
+    schema_dest.write_text(Path(DEFAULT_SCHEMA_PATH).read_text(encoding="utf-8"), encoding="utf-8")
 
     ds_id = "remediated-dataset"
     valid_dataset_dict["id"] = ds_id
@@ -256,21 +269,38 @@ def test_scenario_e_resolved_violation_prunes_baseline(tmp_path: Path, valid_dat
     dataset_file = data_dir / f"{ds_id}.json"
     dataset_file.write_text(json.dumps(valid_dataset_dict, indent=2) + "\n", encoding="utf-8")
 
+    subprocess.run(["git", "add", "."], cwd=repo_dir, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "Initial commit with dataset"], cwd=repo_dir, check=True, capture_output=True)
+    base_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_dir, check=True, capture_output=True, text=True).stdout.strip()
+
     # Baseline has legacy violation that was now fixed
     fp = f"SMP-001:{ds_id}:sample_count.unit"
-    base_file = tmp_path / "baseline.json"
+    base_file = repo_dir / "data" / "legacy-baseline.json"
     write_baseline_file(
         base_file,
         {
             "schema_version": "1.0",
-            "generated_at_commit": "abc1234",
+            "generated_at_commit": base_commit,
+            "bootstrap_commit": "54a4bf7ccb9ed95b4a8cd686a1d88cb8dcd51baf",
             "total_violations": 1,
-            "violations": [{"fingerprint": fp, "rule_id": "SMP-001", "dataset_id": ds_id, "file_path": str(dataset_file), "field_path": "sample_count.unit", "message": "msg"}],
+            "violation_counts_by_rule": {"SMP-001": 1},
+            "violations": [{"fingerprint": fp, "rule_id": "SMP-001", "dataset_id": ds_id, "file_path": f"data/datasets/{ds_id}.json", "field_path": "sample_count.unit", "message": "msg"}],
         },
     )
+    subprocess.run(["git", "add", "data/legacy-baseline.json"], cwd=repo_dir, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "Add baseline"], cwd=repo_dir, check=True, capture_output=True)
+    baseline_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_dir, check=True, capture_output=True, text=True).stdout.strip()
 
     # Update baseline: since the violation is resolved, new baseline has 0 violations
-    exit_code = main(["--data-dir", str(data_dir), "--baseline", str(base_file), "--update-baseline", "--quiet"])
+    exit_code = main([
+        "--repo-root", str(repo_dir),
+        "--data-dir", str(data_dir),
+        "--schema", str(schema_dest),
+        "--baseline", str(base_file),
+        "--trusted-base", baseline_commit,
+        "--update-baseline",
+        "--quiet",
+    ])
     assert exit_code == 0
 
     updated = load_baseline_file(base_file)
