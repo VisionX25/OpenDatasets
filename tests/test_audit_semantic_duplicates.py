@@ -19,6 +19,7 @@ from scripts.audit_semantic_duplicates import (
     extract_repository_identifier,
     extract_title_aliases,
     extract_title_tokens,
+    generate_candidate_pairs,
     is_generic_hosting_url,
     main,
     normalize_doi,
@@ -345,10 +346,454 @@ def test_generic_portal_url_does_not_trigger_url_match() -> None:
 
 
 # ==============================================================================
-# 9. Deterministic Catalog Audit & Report Generation Tests
+# 9. Lossless Candidate Blocking & Equivalence Tests
 # ==============================================================================
 
 
+def test_generate_candidate_pairs_logic() -> None:
+    """Verify inverted-index candidate generation across IDs, titles, tokens, URLs, DOIs, and repos."""
+    ds_list = [
+        {"id": "cifar-10", "name": "CIFAR-10 Benchmark", "slug": "cifar-10"},
+        {"id": "cifar-100", "name": "CIFAR-100 Benchmark", "slug": "cifar-100"},
+        {"id": "iris-flower", "name": "Iris Flower Dataset", "citation": {"doi": "10.1234/iris"}},
+        {"id": "iris-variant", "name": "Botanical Iris Dataset", "citation": {"doi": "10.1234/iris"}},
+        {"id": "isolated-ds", "name": "Completely Unrelated Benchmark", "slug": "isolated-ds"},
+    ]
+
+    pairs = generate_candidate_pairs(ds_list)
+    # cifar-10 and cifar-100 share "benchmark" and prefix "cifa"
+    assert (0, 1) in pairs
+    # iris-flower and iris-variant share DOI "10.1234/iris"
+    assert (2, 3) in pairs
+    # isolated-ds shares nothing with iris
+    assert (2, 4) not in pairs
+
+
+def test_candidate_blocking_equivalence_fixture() -> None:
+    """Verify that candidate blocking produces 100% identical findings to brute-force reference mode on fixture."""
+    fixture_datasets = [
+        {
+            "id": "bench-a",
+            "name": "Global Climatology Weather Station Data",
+            "homepage_url": "https://weather.example.org/climate",
+            "publisher": {"name": "Weather Org", "type": "government"},
+            "modalities": ["tabular"],
+            "tasks": ["regression"],
+        },
+        {
+            "id": "bench-b",
+            "name": "Global Climatology Weather Station Data (Daily)",
+            "homepage_url": "https://weather.example.org/climate",
+            "publisher": {"name": "Weather Org", "type": "government"},
+            "modalities": ["tabular"],
+            "tasks": ["regression"],
+        },
+        {
+            "id": "vision-v1",
+            "name": "Surface Defect Inspection Dataset v1",
+            "source_references": [{"url": "https://github.com/lab/surface-inspect"}],
+            "publisher": {"name": "Vision Lab", "type": "academic"},
+            "modalities": ["vision"],
+        },
+        {
+            "id": "vision-v2",
+            "name": "Surface Defect Inspection Dataset v2",
+            "source_references": [{"url": "https://github.com/lab/surface-inspect"}],
+            "publisher": {"name": "Vision Lab", "type": "academic"},
+            "modalities": ["vision"],
+        },
+        {
+            "id": "independent-one",
+            "name": "Audio Speech Corpora in Swahili",
+            "publisher": {"name": "Language Org"},
+            "modalities": ["audio"],
+        },
+        {
+            "id": "independent-two",
+            "name": "Autonomous Radar Trajectory Streams",
+            "publisher": {"name": "Driving Org"},
+            "modalities": ["sensor"],
+        },
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(fixture_datasets, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(fixture_datasets, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+    assert len(res_blocked["candidate_pairs"]) > 0
+
+
+def test_cli_verify_equivalence_flag(tmp_path: Path) -> None:
+    """Verify CLI --verify-equivalence flag runs successfully with exit code 0."""
+    ds_dir = tmp_path / "datasets"
+    ds_dir.mkdir()
+
+    fixtures = [
+        {"id": "sample-a", "name": "Sample Benchmark Alpha", "modalities": ["vision"]},
+        {"id": "sample-b", "name": "Sample Benchmark Beta", "modalities": ["vision"]},
+        {"id": "sample-c", "name": "Unrelated Sensor Dataset", "modalities": ["sensor"]},
+    ]
+    for d in fixtures:
+        (ds_dir / f"{d['id']}.json").write_text(json.dumps(d), encoding="utf-8")
+
+    out_json = tmp_path / "out.json"
+    out_md = tmp_path / "out.md"
+
+    code = main([
+        "--datasets-dir", str(ds_dir),
+        "--output-json", str(out_json),
+        "--output-md", str(out_md),
+        "--verify-equivalence",
+        "--quiet",
+    ])
+    assert code == 0
+    assert out_json.exists()
+    assert out_md.exists()
+
+
+# ==============================================================================
+# 9b. Adversarial & Correctness Regression Tests
+# ==============================================================================
+
+
+def test_adversarial_fuzzy_only_differing_first_characters() -> None:
+    """Verify that fuzzy-only matches with different leading characters and zero token overlap are retained.
+
+    Reviewer Counterexample:
+      Record A title: 'Abcdefghij'
+      Record B title: 'Xbcdefghij'
+      SequenceMatcher similarity = 0.90 >= 0.80.
+    """
+    records = [
+        {"id": "ds-alpha", "name": "Abcdefghij"},
+        {"id": "ds-beta", "name": "Xbcdefghij"},
+        {"id": "ds-gamma", "name": "Completely Unrelated Dataset"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+    assert len(res_blocked["candidate_pairs"]) == 1
+    assert res_blocked["candidate_pairs"][0]["pair_id"] == "ds-alpha__ds-beta"
+    assert res_blocked["candidate_pairs"][0]["matching_signals"]["title_fuzzy_similarity"] == 0.90
+
+
+def test_adversarial_fuzzy_only_without_shared_tokens() -> None:
+    """Verify similar titles whose individual words differ by single edit distance with zero token overlap."""
+    records = [
+        {"id": "rec-1", "name": "CifarTen Vision Benchmark"},
+        {"id": "rec-2", "name": "CifarTan Vision Benchmark"},
+        {"id": "rec-3", "name": "CifarTon Vision Benchmark"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+
+def test_adversarial_substitutions_insertions_deletions() -> None:
+    """Verify title pairs with internal substitutions, character insertions, and deletions."""
+    records = [
+        {"id": "sub-1", "name": "Medical Pathology Segmentation 2026"},
+        {"id": "sub-2", "name": "Medical Pathology Segmentation 2025"},
+        {"id": "ins-1", "name": "Acoustic Event Detection Suite"},
+        {"id": "ins-2", "name": "Acoustic Event Detection Suite Pro"},
+        {"id": "del-1", "name": "Satellite Multispectral Mapping Corpus"},
+        {"id": "del-2", "name": "Satellite Multispectral Mapping"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+
+def test_adversarial_short_empty_missing_and_unicode_titles() -> None:
+    """Verify robust handling of very short titles (1-2 chars), empty strings, and non-ASCII Unicode."""
+    records = [
+        {"id": "short-1", "name": "AB"},
+        {"id": "short-2", "name": "AB"},
+        {"id": "empty-1", "name": ""},
+        {"id": "empty-2", "name": ""},
+        {"id": "unicode-1", "name": "বাংলা টেক্সট ক্লাসিফিকেশন ১"},
+        {"id": "unicode-2", "name": "বাংলা টেক্সট ক্লাসিফিকেশন ২"},
+        {"id": "cjk-1", "name": "日本語画像認識ベンチマーク"},
+        {"id": "cjk-2", "name": "日本語画像認識ベンチマークV2"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+
+def test_adversarial_exact_id_slug_and_stopword_collisions() -> None:
+    """Verify detection of exact ID, slug, and titles composed solely of stopwords."""
+    records = [
+        {"id": "COLLISION-ID", "slug": "slug-alpha", "name": "Unique Name One"},
+        {"id": "collision-id", "slug": "slug-beta", "name": "Unique Name Two"},
+        {"id": "slug-1", "slug": "shared-slug-value", "name": "Distinct Title A"},
+        {"id": "slug-2", "slug": "shared-slug-value", "name": "Distinct Title B"},
+        {"id": "stopword-1", "name": "The In On At"},
+        {"id": "stopword-2", "name": "The In On At"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+
+def test_adversarial_generic_vs_specific_url_handling() -> None:
+    """Verify that shared generic URLs do not trigger candidates while specific URLs do."""
+    records = [
+        # Generic platform roots (should NOT trigger candidate match alone)
+        {"id": "gen-1", "name": "Totally Disparate Vision Dataset", "homepage_url": "https://github.com"},
+        {"id": "gen-2", "name": "Unrelated Natural Speech Corpus", "homepage_url": "https://github.com"},
+        # Specific project URLs (SHOULD trigger candidate match)
+        {"id": "spec-1", "name": "Project Omega Dataset Part 1", "homepage_url": "https://omega-project.org/data"},
+        {"id": "spec-2", "name": "Project Omega Dataset Part 2", "homepage_url": "https://omega-project.org/data"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+    pair_ids = {p["pair_id"] for p in res_blocked["candidate_pairs"]}
+    assert "spec-1__spec-2" in pair_ids
+    assert "gen-1__gen-2" not in pair_ids
+
+
+def test_adversarial_doi_repo_archive_and_conditional_signals() -> None:
+    """Verify detection via DOI, repo/archive endpoints, and publisher+modality conditional similarity."""
+    records = [
+        # DOI match
+        {"id": "doi-1", "name": "Alpha Benchmark", "citation": {"doi": "10.1145/3219819.3219845"}},
+        {"id": "doi-2", "name": "Beta Benchmark", "citation": {"doi": "https://doi.org/10.1145/3219819.3219845"}},
+        # Repo match
+        {"id": "repo-1", "name": "Gamma Corpus", "source_references": [{"url": "https://github.com/org/repo-target"}]},
+        {"id": "repo-2", "name": "Delta Corpus", "source_references": [{"url": "https://github.com/org/repo-target.git"}]},
+        # Archive match
+        {"id": "arch-1", "name": "Epsilon Set", "homepage_url": "https://zenodo.org/records/1234567"},
+        {"id": "arch-2", "name": "Zeta Set", "homepage_url": "https://zenodo.org/record/1234567"},
+        # Publisher + Modality conditional (token_jaccard >= 0.45, same publisher, shared modality)
+        {
+            "id": "pub-mod-1",
+            "name": "Robotics Gripper Manipulation Sensor Logs",
+            "publisher": {"name": "RoboInstitute"},
+            "modalities": ["sensor", "tabular"],
+        },
+        {
+            "id": "pub-mod-2",
+            "name": "Robotics Gripper Arm Sensor Logs",
+            "publisher": {"name": "RoboInstitute"},
+            "modalities": ["sensor"],
+        },
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+
+def test_adversarial_custom_and_boundary_thresholds() -> None:
+    """Verify that custom fuzzy and token thresholds and boundary values produce identical results."""
+    records = [
+        {"id": "ds-1", "name": "Autonomous Vehicle Perception Dataset"},
+        {"id": "ds-2", "name": "Autonomous Driving Perception Benchmark"},
+        {"id": "ds-3", "name": "Perception Benchmark For Autonomous Driving"},
+        {"id": "ds-4", "name": "Climate Global Temperature Records"},
+    ]
+
+    threshold_cases = [
+        (0.50, 0.40),
+        (0.70, 0.50),
+        (0.85, 0.70),
+        (0.95, 0.90),
+        (0.00, 0.00),  # Non-positive boundary: all pairs admitted
+        (1.00, 1.00),  # Strict boundary
+    ]
+
+    for f_thresh, t_thresh in threshold_cases:
+        res_blocked = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            token_threshold=t_thresh,
+            reference_mode=False,
+        )
+        res_ref = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            token_threshold=t_thresh,
+            reference_mode=True,
+        )
+        assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"], (
+            f"Candidate pair count mismatch at thresholds ({f_thresh}, {t_thresh})"
+        )
+        assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"], (
+            f"Candidate pairs mismatch at thresholds ({f_thresh}, {t_thresh})"
+        )
+
+
+def test_adversarial_missing_and_empty_name_semantics() -> None:
+    """Verify that records with missing, empty, or whitespace-only names preserve exact reference semantics.
+
+    Tests:
+      - Both records missing 'name' ({} vs {})
+      - Missing name vs empty name ({} vs {"name": ""})
+      - Empty names ({"name": ""} vs {"name": ""})
+      - Whitespace-only names ({"name": "   "} vs {"name": "\t\n"})
+      - Coexistence with standard named records
+    """
+    records = [
+        {"id": "missing-1"},
+        {"id": "missing-2"},
+        {"id": "empty-1", "name": ""},
+        {"id": "empty-2", "name": ""},
+        {"id": "whitespace-1", "name": "   "},
+        {"id": "whitespace-2", "name": "\t\n  \r"},
+        {"id": "normal-1", "name": "Audio Event Detection Benchmark"},
+        {"id": "normal-2", "name": "Audio Event Detection Suite"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+    # Verify that all missing/empty/whitespace records pair with each other via exact_name_match
+    blank_ids = ["missing-1", "missing-2", "empty-1", "empty-2", "whitespace-1", "whitespace-2"]
+    pair_map = {p["pair_id"]: p for p in res_blocked["candidate_pairs"]}
+
+    for i in range(len(blank_ids)):
+        for j in range(i + 1, len(blank_ids)):
+            a, b = blank_ids[i], blank_ids[j]
+            p_id = f"{min(a, b)}__{max(a, b)}"
+            assert p_id in pair_map, f"Missing expected candidate pair for {p_id}"
+            match = pair_map[p_id]
+            assert match["matching_signals"]["exact_name_match"] is True
+
+
+def test_adversarial_floating_point_boundary_safety() -> None:
+    """Verify epsilon boundary safety and argument ordering under exact and neighboring thresholds.
+
+    Tests:
+      - Threshold boundaries: T in {0.799999999, 0.800000000, 0.800000001}
+      - Length ratio bounds exactly at 0.80: La=4, Lb=6 -> 2*4/(4+6) = 0.800000000
+      - Equal ID records with different titles to test argument swap parity
+    """
+    records = [
+        {"id": "exact-ratio-a", "name": "aaaa"},
+        {"id": "exact-ratio-b", "name": "aaaaaa"},
+        {"id": "equal-id", "name": "Alpha Beta Gamma"},
+        {"id": "equal-id", "name": "Alpha Beta Delta"},
+        {"id": "unrelated", "name": "Completely Distinct Benchmark"},
+    ]
+
+    thresholds = [0.799999999, 0.800000000, 0.800000001]
+    for f_thresh in thresholds:
+        res_blocked = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            reference_mode=False,
+        )
+        res_ref = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            reference_mode=True,
+        )
+
+        assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"], (
+            f"Candidate pair count mismatch at threshold {f_thresh}"
+        )
+        assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"], (
+            f"Candidate pairs mismatch at threshold {f_thresh}"
+        )
+
+    # At exactly 0.800000000, 'aaaa' and 'aaaaaa' ratio is exactly 0.80, so it must be a candidate
+    res_80 = audit_catalog_semantic_duplicates(records, fuzzy_threshold=0.80, reference_mode=False)
+    pair_ids = {p["pair_id"] for p in res_80["candidate_pairs"]}
+    assert "exact-ratio-a__exact-ratio-b" in pair_ids
+
+    # At 0.800000001 (> 0.80), ratio 0.80 does not reach the threshold
+    res_above = audit_catalog_semantic_duplicates(records, fuzzy_threshold=0.800000001, reference_mode=False)
+    pair_ids_above = {p["pair_id"] for p in res_above["candidate_pairs"]}
+    assert "exact-ratio-a__exact-ratio-b" not in pair_ids_above
+
+
+def test_deterministic_randomized_catalogs_equivalence() -> None:
+    """Verify exact equivalence across multiple deterministically seeded randomized catalogs with various thresholds."""
+    import random
+    import string
+
+    random.seed(1337)
+    vocab = [
+        "multimodal", "satellite", "pathology", "sensor", "speech", "climate",
+        "trajectory", "vision", "segmentation", "radiology", "captioning", "traffic",
+    ]
+
+    for seed_iter in range(5):
+        catalog: list[dict[str, Any]] = []
+        for i in range(25):
+            word_count = random.randint(1, 4)
+            chosen_words = random.choices(vocab, k=word_count)
+            title = " ".join(chosen_words)
+            if random.random() < 0.25:
+                # Add minor mutation
+                title = "".join(c if random.random() > 0.1 else random.choice(string.ascii_lowercase) for c in title)
+
+            catalog.append({
+                "id": f"dataset-{seed_iter:02d}-{i:02d}",
+                "name": title,
+                "homepage_url": f"https://example.org/{random.choice(vocab)}" if random.random() < 0.2 else "",
+                "citation": {"doi": f"10.1234/{random.choice(vocab)}"} if random.random() < 0.15 else {},
+                "publisher": {"name": f"Pub-{random.choice(vocab)}"} if random.random() < 0.2 else {},
+                "modalities": [random.choice(vocab)] if random.random() < 0.3 else [],
+            })
+
+        f_thresh = random.choice([0.65, 0.75, 0.80, 0.88])
+        t_thresh = random.choice([0.45, 0.60, 0.70])
+
+        res_blocked = audit_catalog_semantic_duplicates(
+            catalog,
+            fuzzy_threshold=f_thresh,
+            token_threshold=t_thresh,
+            reference_mode=False,
+        )
+        res_ref = audit_catalog_semantic_duplicates(
+            catalog,
+            fuzzy_threshold=f_thresh,
+            token_threshold=t_thresh,
+            reference_mode=True,
+        )
+
+        assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"], (
+            f"Failed on randomized seed {seed_iter} at ({f_thresh}, {t_thresh})"
+        )
+        assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"], (
+            f"Failed on randomized seed {seed_iter} at ({f_thresh}, {t_thresh})"
+        )
+
+
+# ==============================================================================
+# 10. Deterministic Catalog Audit & Report Generation Tests
+# ==============================================================================
+
+
+@pytest.mark.heavy
 def test_audit_catalog_deterministic_output() -> None:
     """Verify that auditing the published catalog is completely deterministic across repeated executions."""
     data_dir = DEFAULT_DATASETS_DIR
@@ -398,6 +843,7 @@ def test_cli_main_generates_reports(tmp_path: Path) -> None:
     assert data["audit_metadata"]["confidence_distribution"]["high"] == 0
 
 
+@pytest.mark.heavy
 def test_audit_semantic_duplicates_dynamic_counts_and_provenance(tmp_path: Path) -> None:
     """Verify dynamic pair counts, custom task/date provenance, and updated text claims."""
     from scripts.audit_semantic_duplicates import generate_markdown_summary
@@ -433,3 +879,16 @@ def test_audit_semantic_duplicates_dynamic_counts_and_provenance(tmp_path: Path)
     assert "All 625 dataset records" not in md
     assert "Medium-confidence candidate pairs require manual review to establish scientific distinctness." in md
     assert "All medium-confidence candidate pairs have been reviewed and verified" not in md
+
+
+@pytest.mark.heavy
+def test_audit_catalog_candidate_blocking_equivalence() -> None:
+    """Verify that candidate blocking produces 100% identical results to exhaustive brute force on full catalog."""
+    files = sorted(DEFAULT_DATASETS_DIR.glob("*.json"))
+    datasets = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+
+    res_blocked = audit_catalog_semantic_duplicates(datasets, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(datasets, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
