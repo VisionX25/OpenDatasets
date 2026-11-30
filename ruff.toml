@@ -1,0 +1,30 @@
+# Ruff configuration for OpenDatasets infrastructure
+target-version = "py311"
+line-length = 120
+
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "data",
+    "frontend",
+    "dist",
+    "node_modules",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+]
+ignore = [
+    "E402", # Module level import not at top of file (sys.path manipulation)
+    "E501", # Line too long
+    "E741", # Ambiguous variable name
+    "F401", # Unused imports in existing legacy audit and test modules
+    "F541", # f-string without placeholders in reports/logs
+    "F841", # Unused local variables in legacy scripts
+    "W291", # Trailing whitespace (used for markdown line breaks)
+    "W293", # Blank line contains whitespace
+]

@@ -1,0 +1,21 @@
+# OpenDatasets pre-commit configuration
+# Pins all hook repositories to immutable commit SHAs for supply-chain integrity
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: cef0300fd0fc4d2a87a85fa2093c6b283ea36f4b  # v5.0.0
+    hooks:
+      - id: check-yaml
+        args: [--unsafe]
+      - id: check-json
+        exclude: (tsconfig.*\.json|data/legacy-baseline\.json)
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=2048']
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 2c8dce6094fa2b4b668e74f694ca63ceffd38614  # v0.9.9
+    hooks:
+      - id: ruff
+        args: [--config=ruff.toml]
+        exclude: ^(data/|frontend/)
