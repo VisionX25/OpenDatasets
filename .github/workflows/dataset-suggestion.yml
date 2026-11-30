@@ -59,7 +59,7 @@ jobs:
 
       - name: Upload maintainer review report
         if: always() && hashFiles('triage_output/report.md') != ''
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: triage-report-issue-${{ github.event.issue.number }}
           path: triage_output/report.md
@@ -67,7 +67,7 @@ jobs:
 
       - name: Upload provisional draft metadata
         if: steps.triage_step.outputs.status == 'valid' && steps.triage_step.outputs.draft_path != ''
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: draft-metadata-issue-${{ github.event.issue.number }}
           path: ${{ steps.triage_step.outputs.draft_path }}
