@@ -77,6 +77,7 @@ describe('Task 06.3.1: Category Hover Colors & Dataset Reveal Animations', () =>
       'tabular-time-series': 2,
       'multimodal-generative': 1,
       'evaluation-benchmarks': 1,
+      'graph': 1,
     }
 
     const html = renderToString(
@@ -107,6 +108,7 @@ describe('Task 06.3.1: Category Hover Colors & Dataset Reveal Animations', () =>
       'tabular-time-series': 2,
       'multimodal-generative': 1,
       'evaluation-benchmarks': 1,
+      'graph': 1,
     }
 
     const html = renderToString(

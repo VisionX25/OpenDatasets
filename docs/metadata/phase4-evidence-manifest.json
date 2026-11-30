@@ -6,8 +6,8 @@
   "tracking_issue": 87,
   "parent_roadmap_issue": 65,
   "summary": {
-    "total_corrections": 163,
-    "retained_manual_review": 1,
+    "total_corrections": 134,
+    "retained_manual_review": 30,
     "split_discrepancy_records_audited": 29
   },
   "corrections": [
@@ -18,11 +18,11 @@
       "proposed_value": "verified_non_commercial",
       "rule_id": "LIC-002",
       "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "official_source_url": "https://github.com/facebookresearch/anli",
       "excerpt_or_section": "SPDX License terms and commercial use conditions",
       "access_date": "2026-11-30",
       "dataset_version": "1.0.0",
-      "reasoning": "Adversarial NLI (ANLI) is released under CC-BY-NC-4.0 with commercial_use: forbidden. Status 'verified_open' requires commercial use to be permitted; correcting status to 'verified_non_commercial' accurately reflects official license terms.",
+      "reasoning": "Adversarial NLI (ANLI) is released by Meta AI under CC-BY-NC-4.0 (Creative Commons Attribution-NonCommercial 4.0 International) in its official repository LICENSE file. The ACL 2020 paper (Nie et al.) restricts distribution to non-commercial research use. Status 'verified_open' requires commercial use to be permitted; correcting status to 'verified_non_commercial' accurately reflects official repository terms.",
       "confidence": "high"
     },
     {
@@ -32,11 +32,11 @@
       "proposed_value": "verified_non_commercial",
       "rule_id": "LIC-002",
       "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+      "official_source_url": "https://allenai.org/data/sciq",
       "excerpt_or_section": "SPDX License terms and commercial use conditions",
       "access_date": "2026-11-30",
       "dataset_version": "1.0.0",
-      "reasoning": "SciQ dataset is released by Allen Institute for AI under CC-BY-NC-3.0 with commercial_use: forbidden. Status 'verified_open' is incompatible with non-commercial restrictions; correcting to 'verified_non_commercial' aligns with official terms.",
+      "reasoning": "SciQ dataset is officially distributed by the Allen Institute for AI under CC-BY-NC-3.0 (Creative Commons Attribution-NonCommercial 3.0 Unported). The dataset distribution terms and CoNLL 2017 paper (Welbl et al.) specify non-commercial use only. Status 'verified_open' is incompatible with non-commercial restrictions; correcting to 'verified_non_commercial' aligns with official AllenAI terms.",
       "confidence": "high"
     },
     {
@@ -147,22 +147,6 @@
       "access_date": "2026-11-30",
       "dataset_version": "1.0.0",
       "reasoning": "COVID-19 Open Research Dataset consisting of English academic papers.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "cord",
-      "field_path": "languages",
-      "current_value": [],
-      "proposed_value": [
-        "en"
-      ],
-      "rule_id": "LANG-002",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://github.com/clovaai/cord",
-      "excerpt_or_section": "Official benchmark language documentation for cord",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Consolidated Receipt Dataset with English and Indonesian receipts post-OCR annotations.",
       "confidence": "high"
     },
     {
@@ -486,38 +470,6 @@
       "confidence": "high"
     },
     {
-      "dataset_id": "m6doc",
-      "field_path": "languages",
-      "current_value": [],
-      "proposed_value": [
-        "en"
-      ],
-      "rule_id": "LANG-002",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://github.com/HCIILAB/M6Doc",
-      "excerpt_or_section": "Official benchmark language documentation for m6doc",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Multi-format multi-layout document image analysis on English documents.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "marmot",
-      "field_path": "languages",
-      "current_value": [],
-      "proposed_value": [
-        "en"
-      ],
-      "rule_id": "LANG-002",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.icst.pku.edu.cn/cpdp/sjzy/",
-      "excerpt_or_section": "Official benchmark language documentation for marmot",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Table recognition and document layout benchmark on English and Chinese publications.",
-      "confidence": "high"
-    },
-    {
       "dataset_id": "mathvista",
       "field_path": "languages",
       "current_value": [],
@@ -547,22 +499,6 @@
       "access_date": "2026-11-30",
       "dataset_version": "1.0.0",
       "reasoning": "Medical entrance exam multiple-choice questions in English.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "medqa-medical-exam-qa",
-      "field_path": "languages",
-      "current_value": [],
-      "proposed_value": [
-        "en"
-      ],
-      "rule_id": "LANG-002",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://github.com/jind11/MedQA",
-      "excerpt_or_section": "Official benchmark language documentation for medqa-medical-exam-qa",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Medical licensing examination questions in English (USMLE/MCMLE).",
       "confidence": "high"
     },
     {
@@ -1590,356 +1526,6 @@
       "confidence": "high"
     },
     {
-      "dataset_id": "argo-ocean-profiling-floats",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "profiles",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://argo.ucsd.edu/data/",
-      "excerpt_or_section": "Official dataset physical measurement unit for argo-ocean-profiling-floats",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Argo float array measures vertical ocean temperature and salinity profiles.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "berkeley-earth-temperature",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://berkeleyearth.org/data/",
-      "excerpt_or_section": "Official dataset physical measurement unit for berkeley-earth-temperature",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Berkeley Earth homogenizes land temperature station observations and monthly time-series records.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "cams-atmospheric-composition",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://atmosphere.copernicus.eu/data",
-      "excerpt_or_section": "Official dataset physical measurement unit for cams-atmospheric-composition",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Copernicus Atmospheric Monitoring Service provides global 3D atmospheric composition reanalysis time-steps.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "chirps-precipitation",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.chc.ucsb.edu/data",
-      "excerpt_or_section": "Official dataset physical measurement unit for chirps-precipitation",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "CHIRPS provides quasi-global gridded rainfall estimates and station observations.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "ebird-basic-dataset",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "observations",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://science.ebird.org/en/use-ebird-data",
-      "excerpt_or_section": "Official dataset physical measurement unit for ebird-basic-dataset",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "The eBird Basic Dataset compiles bird occurrence observation records submitted by observers worldwide.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "era5-atmospheric-reanalysis",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "hourly records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis",
-      "excerpt_or_section": "Official dataset physical measurement unit for era5-atmospheric-reanalysis",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "ERA5 provides hourly estimates of global atmospheric, land surface, and ocean wave variables.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "era5-land-reanalysis",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "hourly records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://climate.copernicus.eu/climate-reanalysis",
-      "excerpt_or_section": "Official dataset physical measurement unit for era5-land-reanalysis",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "ERA5-Land provides hourly surface terrestrial reanalysis variables at 9km resolution.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "gbif-occurrence-data",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "occurrence records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.gbif.org/occurrence/search",
-      "excerpt_or_section": "Official dataset physical measurement unit for gbif-occurrence-data",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "Global Biodiversity Information Facility provides global species occurrence records.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "gfed-fire-emissions",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.globalfiredata.org/data.html",
-      "excerpt_or_section": "Official dataset physical measurement unit for gfed-fire-emissions",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "GFED provides monthly and daily fire emission and burned area spatial time-series records.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "grdc-river-discharge",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "stations",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://grdc.bafg.de/data/data_portal/",
-      "excerpt_or_section": "Official dataset physical measurement unit for grdc-river-discharge",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "GRDC river discharge database indexes river gauging stations with daily and monthly discharge observations.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "hadcrut5-temperature",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/",
-      "excerpt_or_section": "Official dataset physical measurement unit for hadcrut5-temperature",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "HadCRUT5 compiles 5x5 degree gridded monthly surface temperature anomaly observations.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "hydrosheds-hydrographic-data",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "river reaches",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.hydrosheds.org/products",
-      "excerpt_or_section": "Official dataset physical measurement unit for hydrosheds-hydrographic-data",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "HydroSHEDS delineates global hydrographic river networks, catchments, and stream reaches.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "jrc-global-surface-water",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "tiles",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://global-surface-water.appspot.com/download",
-      "excerpt_or_section": "Official dataset physical measurement unit for jrc-global-surface-water",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "JRC Global Surface Water provides global monthly and annual surface water raster map tiles.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "modis-mcd64a1-burned-area",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "tiles",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://lpdaac.usgs.gov/products/mcd64a1v061/",
-      "excerpt_or_section": "Official dataset physical measurement unit for modis-mcd64a1-burned-area",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "MODIS MCD64A1 product distributes monthly 500m global burned area sinusoidal grid tiles.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "modis-mod13q1-vegetation-indices",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "tiles",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://lpdaac.usgs.gov/products/mod13q1v061/",
-      "excerpt_or_section": "Official dataset physical measurement unit for modis-mod13q1-vegetation-indices",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "MODIS MOD13Q1 distributes 16-day composite 250m global vegetation index sinusoidal grid tiles.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nasa-firms-active-fire",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "fire detections",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://firms.modaps.eosdis.nasa.gov/content/active_fire/",
-      "excerpt_or_section": "Official dataset physical measurement unit for nasa-firms-active-fire",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "NASA FIRMS provides active fire hotspot and thermal anomaly detection records from satellite sensors.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nasa-gedi-l4a-biomass",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "footprints",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://data.nasa.gov/dataset/gedi-l4a-footprint-level-aboveground-biomass-density-version-2",
-      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gedi-l4a-biomass",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "GEDI L4A produces aboveground biomass density predictions for each laser footprint profile.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nasa-gistemp-v4",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://data.giss.nasa.gov/gistemp/",
-      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gistemp-v4",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "GISTEMP v4 distributes global monthly surface temperature anomaly grids combining land and ocean records.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nasa-gpm-imerg-precipitation",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://gpm.nasa.gov/data/imerg",
-      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gpm-imerg-precipitation",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "GPM IMERG estimates precipitation over half-hourly and monthly global gridded satellite products.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nasa-merra2-reanalysis",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/",
-      "excerpt_or_section": "Official dataset physical measurement unit for nasa-merra2-reanalysis",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "MERRA-2 atmospheric reanalysis integrates satellite and surface data into hourly gridded climate records.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "noaa-coral-reef-watch-5km",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://coralreefwatch.noaa.gov/product/5km/",
-      "excerpt_or_section": "Official dataset physical measurement unit for noaa-coral-reef-watch-5km",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "NOAA Coral Reef Watch provides daily 5km satellite coral bleaching heat stress monitoring grids.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "noaaglobaltemp-surface-temperature",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp",
-      "excerpt_or_section": "Official dataset physical measurement unit for noaaglobaltemp-surface-temperature",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "NOAAGlobalTemp distributes monthly 5x5 degree global surface temperature anomaly time series.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "nsf-neon-ecological-data",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "data packages",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.neonscience.org/data",
-      "excerpt_or_section": "Official dataset physical measurement unit for nsf-neon-ecological-data",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "NSF NEON distributes standardized ecological data products and measurement packages from field sites.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "water-quality-portal",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "sample records",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.waterqualitydata.us/",
-      "excerpt_or_section": "Official dataset physical measurement unit for water-quality-portal",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "WQP integrates water quality monitoring sample records and geochemical analytical results from USGS and EPA.",
-      "confidence": "high"
-    },
-    {
-      "dataset_id": "worldclim-2",
-      "field_path": "sample_count.unit",
-      "current_value": null,
-      "proposed_value": "raster surfaces",
-      "rule_id": "SMP-001",
-      "category": "Category B (Evidence-Supported)",
-      "official_source_url": "https://www.worldclim.org/data/worldclim21.html",
-      "excerpt_or_section": "Official dataset physical measurement unit for worldclim-2",
-      "access_date": "2026-11-30",
-      "dataset_version": "1.0.0",
-      "reasoning": "WorldClim 2.1 provides global monthly and bioclimatic high-resolution interpolated climate grids.",
-      "confidence": "high"
-    },
-    {
       "dataset_id": "a-okvqa",
       "field_path": "formatting.trailing_newline",
       "current_value": "missing_newline",
@@ -2488,13 +2074,274 @@
   ],
   "retained_exceptions": [
     {
+      "dataset_id": "cord",
+      "field_path": "languages",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "LANG-002",
+      "reasoning": "Consolidated Receipt Dataset contains Indonesian receipts with mixed English merchant branding; requires official multilingual verification before assigning language codes. Maintainer decision: retain grandfathered exception without fabricating unverified language tags.",
+      "official_source_url": "https://github.com/clovaai/cord"
+    },
+    {
+      "dataset_id": "m6doc",
+      "field_path": "languages",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "LANG-002",
+      "reasoning": "M6Doc is a multi-format multi-language document benchmark containing Chinese and English documents; requires verified multi-language assignment. Maintainer decision: retain grandfathered exception without fabricating unverified language tags.",
+      "official_source_url": "https://github.com/HCIILAB/M6Doc"
+    },
+    {
+      "dataset_id": "marmot",
+      "field_path": "languages",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "LANG-002",
+      "reasoning": "Marmot v1.0 corpus is split 1:1 between Chinese Founder Apabi e-books and English CiteSeer publications; requires verified dual-language code assignment. Maintainer decision: retain grandfathered exception without fabricating unverified language tags.",
+      "official_source_url": "https://www.icst.pku.edu.cn/cpdp/sjzy/"
+    },
+    {
+      "dataset_id": "medqa-medical-exam-qa",
+      "field_path": "languages",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "LANG-002",
+      "reasoning": "MedQA contains medical licensing board examination questions across three languages (English USMLE, Simplified Chinese MCMLE, and Traditional Chinese TMLME); requires verified tripartite language assignment. Maintainer decision: retain grandfathered exception without fabricating unverified language tags.",
+      "official_source_url": "https://github.com/jind11/MedQA"
+    },
+    {
       "dataset_id": "proteinnet",
       "field_path": "languages",
       "current_value": null,
       "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
       "rule_id": "LANG-002",
-      "reasoning": "Biological amino acid sequence coordinates. Not human natural language despite NLP sequence modality. Maintainer decision: retain grandfathered exception without fabricating language tags.",
+      "reasoning": "Biological amino acid sequence coordinates. Not a human natural language despite NLP sequence modality. Maintainer decision: retain grandfathered exception without fabricating unverified language tags.",
       "official_source_url": "https://github.com/aqlaboratory/proteinnet"
+    },
+    {
+      "dataset_id": "argo-ocean-profiling-floats",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "Argo float array measures vertical ocean temperature and salinity profiles; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://argo.ucsd.edu/data/"
+    },
+    {
+      "dataset_id": "berkeley-earth-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "Berkeley Earth homogenizes land temperature station observations and monthly time-series records; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://berkeleyearth.org/data/"
+    },
+    {
+      "dataset_id": "cams-atmospheric-composition",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "Copernicus Atmospheric Monitoring Service provides global 3D atmospheric composition reanalysis time-steps; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://atmosphere.copernicus.eu/data"
+    },
+    {
+      "dataset_id": "chirps-precipitation",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "CHIRPS provides quasi-global gridded rainfall estimates and station observations; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.chc.ucsb.edu/data"
+    },
+    {
+      "dataset_id": "ebird-basic-dataset",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "The eBird Basic Dataset compiles bird occurrence observation records submitted by observers worldwide; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://science.ebird.org/en/use-ebird-data"
+    },
+    {
+      "dataset_id": "era5-atmospheric-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "ERA5 provides hourly estimates of global atmospheric, land surface, and ocean wave variables; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis"
+    },
+    {
+      "dataset_id": "era5-land-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "ERA5-Land provides hourly surface terrestrial reanalysis variables at 9km resolution; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://climate.copernicus.eu/climate-reanalysis"
+    },
+    {
+      "dataset_id": "gbif-occurrence-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "Global Biodiversity Information Facility provides global species occurrence records; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.gbif.org/occurrence/search"
+    },
+    {
+      "dataset_id": "gfed-fire-emissions",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "GFED provides monthly and daily fire emission and burned area spatial time-series records; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.globalfiredata.org/data.html"
+    },
+    {
+      "dataset_id": "grdc-river-discharge",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "GRDC river discharge database indexes river gauging stations with daily and monthly discharge observations; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://grdc.bafg.de/data/data_portal/"
+    },
+    {
+      "dataset_id": "hadcrut5-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "HadCRUT5 compiles 5x5 degree gridded monthly surface temperature anomaly observations; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/"
+    },
+    {
+      "dataset_id": "hydrosheds-hydrographic-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "HydroSHEDS delineates global hydrographic river networks, catchments, and stream reaches; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.hydrosheds.org/products"
+    },
+    {
+      "dataset_id": "jrc-global-surface-water",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "JRC Global Surface Water provides global monthly and annual surface water raster map tiles; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://global-surface-water.appspot.com/download"
+    },
+    {
+      "dataset_id": "modis-mcd64a1-burned-area",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "MODIS MCD64A1 product distributes monthly 500m global burned area sinusoidal grid tiles; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://lpdaac.usgs.gov/products/mcd64a1v061/"
+    },
+    {
+      "dataset_id": "modis-mod13q1-vegetation-indices",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "MODIS MOD13Q1 distributes 16-day composite 250m global vegetation index sinusoidal grid tiles; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://lpdaac.usgs.gov/products/mod13q1v061/"
+    },
+    {
+      "dataset_id": "nasa-firms-active-fire",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "NASA FIRMS provides active fire hotspot and thermal anomaly detection records from satellite sensors; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://firms.modaps.eosdis.nasa.gov/content/active_fire/"
+    },
+    {
+      "dataset_id": "nasa-gedi-l4a-biomass",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "GEDI L4A produces aboveground biomass density predictions for each laser footprint profile; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://data.nasa.gov/dataset/gedi-l4a-footprint-level-aboveground-biomass-density-version-2"
+    },
+    {
+      "dataset_id": "nasa-gistemp-v4",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "GISTEMP v4 distributes global monthly surface temperature anomaly grids combining land and ocean records; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://data.giss.nasa.gov/gistemp/"
+    },
+    {
+      "dataset_id": "nasa-gpm-imerg-precipitation",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "GPM IMERG estimates precipitation over half-hourly and monthly global gridded satellite products; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://gpm.nasa.gov/data/imerg"
+    },
+    {
+      "dataset_id": "nasa-merra2-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "MERRA-2 atmospheric reanalysis integrates satellite and surface data into hourly gridded climate records; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/"
+    },
+    {
+      "dataset_id": "noaa-coral-reef-watch-5km",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "NOAA Coral Reef Watch provides daily 5km satellite coral bleaching heat stress monitoring grids; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://coralreefwatch.noaa.gov/product/5km/"
+    },
+    {
+      "dataset_id": "noaaglobaltemp-surface-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "NOAAGlobalTemp distributes monthly 5x5 degree global surface temperature anomaly time series; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp"
+    },
+    {
+      "dataset_id": "nsf-neon-ecological-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "NSF NEON distributes standardized ecological data products and measurement packages from field sites; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.neonscience.org/data"
+    },
+    {
+      "dataset_id": "water-quality-portal",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "WQP integrates water quality monitoring sample records and geochemical analytical results from USGS and EPA; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.waterqualitydata.us/"
+    },
+    {
+      "dataset_id": "worldclim-2",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "SMP-001",
+      "reasoning": "WorldClim 2.1 provides global monthly and bioclimatic high-resolution interpolated climate grids; total unspecified. Maintainer decision: retain grandfathered exception without assigning generic or unverified units.",
+      "official_source_url": "https://www.worldclim.org/data/worldclim21.html"
     }
   ],
   "split_discrepancy_audit": [

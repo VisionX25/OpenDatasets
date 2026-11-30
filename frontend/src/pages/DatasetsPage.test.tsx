@@ -82,6 +82,21 @@ const mockCatalog: DatasetMetadata[] = [
     source_references: [{ title: 'Home', url: 'https://example.com', type: 'official_website' }],
     verification: { status: 'verified' },
   },
+  {
+    schema_version: '1.0.0',
+    id: 'cora-graph',
+    slug: 'cora-graph',
+    name: 'Cora Citation Network',
+    description: 'Graph learning citation benchmark',
+    homepage_url: 'https://example.com/cora',
+    publisher: { name: 'Cora', type: 'academic' },
+    modalities: ['graph'],
+    tasks: ['node-classification'],
+    tags: ['benchmark', 'graph'],
+    license: { status: 'public_domain', name: 'Public Domain' },
+    source_references: [{ title: 'Home', url: 'https://example.com', type: 'official_website' }],
+    verification: { status: 'verified' },
+  },
 ]
 
 describe('DatasetsPage Dataset Card Compare Action and Bookmarks', () => {

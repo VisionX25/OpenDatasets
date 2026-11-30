@@ -69,11 +69,15 @@ EVIDENCE_LICENSE_CORRECTIONS: dict[str, dict[str, Any]] = {
         "current_value": "verified_open",
         "proposed_value": "verified_non_commercial",
         "rule_id": "LIC-002",
-        "evidence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "evidence_url": "https://github.com/facebookresearch/anli",
+        "license_file_url": "https://github.com/facebookresearch/anli/blob/main/LICENSE",
+        "paper_doi": "10.18653/v1/2020.acl-main.441",
         "evidence_explanation": (
-            "Adversarial NLI (ANLI) is released under CC-BY-NC-4.0 with commercial_use: forbidden. "
-            "Status 'verified_open' requires commercial use to be permitted; correcting status to 'verified_non_commercial' "
-            "accurately reflects official license terms."
+            "Adversarial NLI (ANLI) is released by Meta AI under CC-BY-NC-4.0 (Creative Commons "
+            "Attribution-NonCommercial 4.0 International) in its official repository LICENSE file. "
+            "The ACL 2020 paper (Nie et al.) restricts distribution to non-commercial research use. "
+            "Status 'verified_open' requires commercial use to be permitted; correcting status to "
+            "'verified_non_commercial' accurately reflects official repository terms."
         ),
         "confidence": "high",
     },
@@ -82,11 +86,14 @@ EVIDENCE_LICENSE_CORRECTIONS: dict[str, dict[str, Any]] = {
         "current_value": "verified_open",
         "proposed_value": "verified_non_commercial",
         "rule_id": "LIC-002",
-        "evidence_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+        "evidence_url": "https://allenai.org/data/sciq",
+        "paper_doi": "10.18653/v1/K17-1025",
         "evidence_explanation": (
-            "SciQ dataset is released by Allen Institute for AI under CC-BY-NC-3.0 with commercial_use: forbidden. "
-            "Status 'verified_open' is incompatible with non-commercial restrictions; correcting to 'verified_non_commercial' "
-            "aligns with official terms."
+            "SciQ dataset is officially distributed by the Allen Institute for AI under CC-BY-NC-3.0 "
+            "(Creative Commons Attribution-NonCommercial 3.0 Unported). The dataset distribution terms "
+            "and CoNLL 2017 paper (Welbl et al.) specify non-commercial use only. Status 'verified_open' "
+            "is incompatible with non-commercial restrictions; correcting to 'verified_non_commercial' "
+            "aligns with official AllenAI terms."
         ),
         "confidence": "high",
     },
@@ -120,7 +127,6 @@ EVIDENCE_LANGUAGE_BACKFILLS: dict[str, dict[str, Any]] = {
     "break": (["en"], "Question understanding benchmark over English natural language questions."),
     "commonsenseqa": (["en"], "Commonsense question answering dataset sourced from ConceptNet in English."),
     "cord-19-covid-research": (["en"], "COVID-19 Open Research Dataset consisting of English academic papers."),
-    "cord": (["en"], "Consolidated Receipt Dataset with English and Indonesian receipts post-OCR annotations."),
     "d4la": (["en"], "Document layout analysis benchmark for English document pages."),
     "discofuse": (["en"], "Sentence fusion dataset derived from English Wikipedia and Sports articles."),
     "docbank": (["en"], "Fine-grained document layout analysis benchmark on English arXiv research papers."),
@@ -141,11 +147,8 @@ EVIDENCE_LANGUAGE_BACKFILLS: dict[str, dict[str, Any]] = {
     "kleister-charity": (["en"], "Key information extraction from English charity financial annual reports."),
     "kleister-nda": (["en"], "Key information extraction from English Non-Disclosure Agreements."),
     "livecodebench": (["en"], "Holistic LLM code evaluation benchmark with English problem specifications."),
-    "m6doc": (["en"], "Multi-format multi-layout document image analysis on English documents."),
-    "marmot": (["en"], "Table recognition and document layout benchmark on English and Chinese publications."),
     "mathvista": (["en"], "Mathematical reasoning benchmark with English visual and text prompts."),
     "medmcqa": (["en"], "Medical entrance exam multiple-choice questions in English."),
-    "medqa-medical-exam-qa": (["en"], "Medical licensing examination questions in English (USMLE/MCMLE)."),
     "mimic-cxr": (["en"], "Chest radiographs accompanied by English clinical radiology reports."),
     "mimic-iii": (["en"], "Critical care electronic health records with English nursing and clinical notes."),
     "mimic-iv-echo": (["en"], "Echocardiogram reports and diagnostic text in English."),
@@ -223,111 +226,55 @@ EXCLUDED_LANGUAGE_MANUAL_REVIEW: dict[str, str] = {
     "proteinnet": (
         "Biological amino acid sequence coordinates. Not a human natural language despite NLP sequence modality."
     ),
+    "cord": (
+        "Consolidated Receipt Dataset contains Indonesian receipts with mixed English merchant branding; "
+        "requires official multilingual verification before assigning language codes."
+    ),
+    "marmot": (
+        "Marmot v1.0 corpus is split 1:1 between Chinese Founder Apabi e-books and English CiteSeer publications; "
+        "requires verified dual-language code assignment."
+    ),
+    "m6doc": (
+        "M6Doc is a multi-format multi-language document benchmark containing Chinese and English documents; "
+        "requires verified multi-language assignment."
+    ),
+    "medqa-medical-exam-qa": (
+        "MedQA contains medical licensing board examination questions across three languages (English USMLE, "
+        "Simplified Chinese MCMLE, and Traditional Chinese TMLME); requires verified tripartite language assignment."
+    ),
 }
 
-# Missing Sample-Count Unit Corrections for SMP-001 (Category B)
-# Resolves SMP-001 (25 datasets) using domain-appropriate units
-EVIDENCE_UNIT_CORRECTIONS: dict[str, dict[str, Any]] = {
-    "argo-ocean-profiling-floats": {
-        "unit": "profiles",
-        "evidence": "Argo float array measures vertical ocean temperature and salinity profiles.",
-    },
-    "berkeley-earth-temperature": {
-        "unit": "records",
-        "evidence": "Berkeley Earth homogenizes land temperature station observations and monthly time-series records.",
-    },
-    "cams-atmospheric-composition": {
-        "unit": "records",
-        "evidence": "Copernicus Atmospheric Monitoring Service provides global 3D atmospheric composition reanalysis time-steps.",
-    },
-    "chirps-precipitation": {
-        "unit": "records",
-        "evidence": "CHIRPS provides quasi-global gridded rainfall estimates and station observations.",
-    },
-    "ebird-basic-dataset": {
-        "unit": "observations",
-        "evidence": "The eBird Basic Dataset compiles bird occurrence observation records submitted by observers worldwide.",
-    },
-    "era5-atmospheric-reanalysis": {
-        "unit": "hourly records",
-        "evidence": "ERA5 provides hourly estimates of global atmospheric, land surface, and ocean wave variables.",
-    },
-    "era5-land-reanalysis": {
-        "unit": "hourly records",
-        "evidence": "ERA5-Land provides hourly surface terrestrial reanalysis variables at 9km resolution.",
-    },
-    "gbif-occurrence-data": {
-        "unit": "occurrence records",
-        "evidence": "Global Biodiversity Information Facility provides global species occurrence records.",
-    },
-    "gfed-fire-emissions": {
-        "unit": "records",
-        "evidence": "GFED provides monthly and daily fire emission and burned area spatial time-series records.",
-    },
-    "grdc-river-discharge": {
-        "unit": "stations",
-        "evidence": "GRDC river discharge database indexes river gauging stations with daily and monthly discharge observations.",
-    },
-    "hadcrut5-temperature": {
-        "unit": "records",
-        "evidence": "HadCRUT5 compiles 5x5 degree gridded monthly surface temperature anomaly observations.",
-    },
-    "hydrosheds-hydrographic-data": {
-        "unit": "river reaches",
-        "evidence": "HydroSHEDS delineates global hydrographic river networks, catchments, and stream reaches.",
-    },
-    "jrc-global-surface-water": {
-        "unit": "tiles",
-        "evidence": "JRC Global Surface Water provides global monthly and annual surface water raster map tiles.",
-    },
-    "modis-mcd64a1-burned-area": {
-        "unit": "tiles",
-        "evidence": "MODIS MCD64A1 product distributes monthly 500m global burned area sinusoidal grid tiles.",
-    },
-    "modis-mod13q1-vegetation-indices": {
-        "unit": "tiles",
-        "evidence": "MODIS MOD13Q1 distributes 16-day composite 250m global vegetation index sinusoidal grid tiles.",
-    },
-    "nasa-firms-active-fire": {
-        "unit": "fire detections",
-        "evidence": "NASA FIRMS provides active fire hotspot and thermal anomaly detection records from satellite sensors.",
-    },
-    "nasa-gedi-l4a-biomass": {
-        "unit": "footprints",
-        "evidence": "GEDI L4A produces aboveground biomass density predictions for each laser footprint profile.",
-    },
-    "nasa-gistemp-v4": {
-        "unit": "records",
-        "evidence": "GISTEMP v4 distributes global monthly surface temperature anomaly grids combining land and ocean records.",
-    },
-    "nasa-gpm-imerg-precipitation": {
-        "unit": "records",
-        "evidence": "GPM IMERG estimates precipitation over half-hourly and monthly global gridded satellite products.",
-    },
-    "nasa-merra2-reanalysis": {
-        "unit": "records",
-        "evidence": "MERRA-2 atmospheric reanalysis integrates satellite and surface data into hourly gridded climate records.",
-    },
-    "noaa-coral-reef-watch-5km": {
-        "unit": "records",
-        "evidence": "NOAA Coral Reef Watch provides daily 5km satellite coral bleaching heat stress monitoring grids.",
-    },
-    "noaaglobaltemp-surface-temperature": {
-        "unit": "records",
-        "evidence": "NOAAGlobalTemp distributes monthly 5x5 degree global surface temperature anomaly time series.",
-    },
-    "nsf-neon-ecological-data": {
-        "unit": "data packages",
-        "evidence": "NSF NEON distributes standardized ecological data products and measurement packages from field sites.",
-    },
-    "water-quality-portal": {
-        "unit": "sample records",
-        "evidence": "WQP integrates water quality monitoring sample records and geochemical analytical results from USGS and EPA.",
-    },
-    "worldclim-2": {
-        "unit": "raster surfaces",
-        "evidence": "WorldClim 2.1 provides global monthly and bioclimatic high-resolution interpolated climate grids.",
-    },
+# Category C: Sample-count units deferred for manual review (SMP-001)
+# Because numerical total is unspecified/None, generic broad labels ('records', etc.) are excluded
+# from automated migration to preserve scientific integrity and retain grandfathered exceptions.
+EVIDENCE_UNIT_CORRECTIONS: dict[str, dict[str, Any]] = {}
+
+EXCLUDED_UNIT_MANUAL_REVIEW: dict[str, str] = {
+    "argo-ocean-profiling-floats": "Argo float array measures vertical ocean temperature and salinity profiles; total unspecified.",
+    "berkeley-earth-temperature": "Berkeley Earth homogenizes land temperature station observations and monthly time-series records; total unspecified.",
+    "cams-atmospheric-composition": "Copernicus Atmospheric Monitoring Service provides global 3D atmospheric composition reanalysis time-steps; total unspecified.",
+    "chirps-precipitation": "CHIRPS provides quasi-global gridded rainfall estimates and station observations; total unspecified.",
+    "ebird-basic-dataset": "The eBird Basic Dataset compiles bird occurrence observation records submitted by observers worldwide; total unspecified.",
+    "era5-atmospheric-reanalysis": "ERA5 provides hourly estimates of global atmospheric, land surface, and ocean wave variables; total unspecified.",
+    "era5-land-reanalysis": "ERA5-Land provides hourly surface terrestrial reanalysis variables at 9km resolution; total unspecified.",
+    "gbif-occurrence-data": "Global Biodiversity Information Facility provides global species occurrence records; total unspecified.",
+    "gfed-fire-emissions": "GFED provides monthly and daily fire emission and burned area spatial time-series records; total unspecified.",
+    "grdc-river-discharge": "GRDC river discharge database indexes river gauging stations with daily and monthly discharge observations; total unspecified.",
+    "hadcrut5-temperature": "HadCRUT5 compiles 5x5 degree gridded monthly surface temperature anomaly observations; total unspecified.",
+    "hydrosheds-hydrographic-data": "HydroSHEDS delineates global hydrographic river networks, catchments, and stream reaches; total unspecified.",
+    "jrc-global-surface-water": "JRC Global Surface Water provides global monthly and annual surface water raster map tiles; total unspecified.",
+    "modis-mcd64a1-burned-area": "MODIS MCD64A1 product distributes monthly 500m global burned area sinusoidal grid tiles; total unspecified.",
+    "modis-mod13q1-vegetation-indices": "MODIS MOD13Q1 distributes 16-day composite 250m global vegetation index sinusoidal grid tiles; total unspecified.",
+    "nasa-firms-active-fire": "NASA FIRMS provides active fire hotspot and thermal anomaly detection records from satellite sensors; total unspecified.",
+    "nasa-gedi-l4a-biomass": "GEDI L4A produces aboveground biomass density predictions for each laser footprint profile; total unspecified.",
+    "nasa-gistemp-v4": "GISTEMP v4 distributes global monthly surface temperature anomaly grids combining land and ocean records; total unspecified.",
+    "nasa-gpm-imerg-precipitation": "GPM IMERG estimates precipitation over half-hourly and monthly global gridded satellite products; total unspecified.",
+    "nasa-merra2-reanalysis": "MERRA-2 atmospheric reanalysis integrates satellite and surface data into hourly gridded climate records; total unspecified.",
+    "noaa-coral-reef-watch-5km": "NOAA Coral Reef Watch provides daily 5km satellite coral bleaching heat stress monitoring grids; total unspecified.",
+    "noaaglobaltemp-surface-temperature": "NOAAGlobalTemp distributes monthly 5x5 degree global surface temperature anomaly time series; total unspecified.",
+    "nsf-neon-ecological-data": "NSF NEON distributes standardized ecological data products and measurement packages from field sites; total unspecified.",
+    "water-quality-portal": "WQP integrates water quality monitoring sample records and geochemical analytical results from USGS and EPA; total unspecified.",
+    "worldclim-2": "WorldClim 2.1 provides global monthly and bioclimatic high-resolution interpolated climate grids; total unspecified.",
 }
 
 # Suspected Truncated Slugs Mapping (Category C: URL Migration Proposal)
@@ -468,57 +415,10 @@ TRUNCATED_SLUGS_PROPOSAL: list[dict[str, str]] = [
 
 
 # ==============================================================================
-# Canonical Task Taxonomy (~75-80 Canonical Task Families)
+# Canonical Task Taxonomy (Imported from scripts.taxonomy_registry)
 # ==============================================================================
 
-CANONICAL_TASK_FAMILIES: dict[str, list[str]] = {
-    # 1. Computer Vision: Recognition & Detection
-    "image-classification": ["image-classification", "scene-classification", "fine-grained-image-classification", "plant-disease-classification", "crop-disease-classification", "pest-classification", "skin-lesion-classification", "retinopathy-classification", "histopathology-classification", "satellite-image-classification"],
-    "object-detection": ["object-detection", "2d-object-detection", "salient-object-detection", "small-object-detection", "fruit-detection", "pest-detection", "defect-detection", "surface-defect-detection", "traffic-sign-detection", "pothole-detection"],
-    "3d-object-detection": ["3d-object-detection", "point-cloud-object-detection", "monocular-3d-object-detection", "lidar-object-detection", "radar-object-detection"],
-    "semantic-segmentation": ["semantic-segmentation", "urban-scene-segmentation", "crop-segmentation", "land-cover-classification", "road-segmentation", "water-segmentation", "aerial-image-segmentation"],
-    "instance-segmentation": ["instance-segmentation", "panoptic-segmentation", "polyp-segmentation", "nuclei-segmentation", "instrument-segmentation"],
-    "medical-image-segmentation": ["medical-image-segmentation", "brain-tumor-segmentation", "lung-segmentation", "cardiac-segmentation", "retinal-vessel-segmentation", "glaucoma-segmentation", "cell-segmentation"],
-    "pose-estimation": ["pose-estimation", "2d-human-pose-estimation", "3d-human-pose-estimation", "hand-pose-estimation", "animal-pose-estimation", "human-mesh-recovery"],
-    "optical-character-recognition": ["optical-character-recognition", "ocr", "scene-text-recognition", "scene-text-detection", "handwriting-recognition", "license-plate-recognition", "mathematical-formula-recognition"],
-    "visual-tracking": ["object-tracking", "multi-object-tracking", "visual-tracking", "pedestrian-tracking", "vehicle-tracking"],
-    "depth-estimation": ["depth-estimation", "monocular-depth-estimation", "stereo-depth-estimation", "rgb-d-perception", "surface-normal-estimation"],
-    "image-generation-enhancement": ["image-generation", "image-synthesis", "image-super-resolution", "image-denoising", "image-inpainting", "optical-flow-estimation"],
-
-    # 2. Natural Language Processing & Understanding
-    "text-classification": ["text-classification", "sentiment-analysis", "emotion-recognition", "aspect-based-sentiment-analysis", "hate-speech-detection", "toxicity-detection", "offensive-language-detection", "news-topic-classification", "intent-classification", "stance-detection"],
-    "named-entity-recognition": ["named-entity-recognition", "ner", "biomedical-ner", "clinical-entity-extraction", "information-extraction", "keyphrase-extraction"],
-    "question-answering": ["question-answering", "reading-comprehension", "closed-book-qa", "open-domain-qa", "multiple-choice-qa", "medical-qa", "multi-hop-qa"],
-    "machine-translation": ["machine-translation", "low-resource-machine-translation", "unsupervised-machine-translation", "dialect-translation"],
-    "text-summarization": ["text-summarization", "abstractive-summarization", "extractive-summarization", "dialogue-summarization", "meeting-summarization"],
-    "dialogue-systems": ["dialogue-generation", "task-oriented-dialogue", "conversational-ai", "dialogue-state-tracking"],
-    "natural-language-inference": ["natural-language-inference", "nli", "cross-lingual-nli", "textual-entailment", "fact-verification"],
-    "code-generation": ["code-generation", "program-synthesis", "code-evaluation", "code-translation", "vulnerability-detection"],
-    "information-retrieval": ["information-retrieval", "document-retrieval", "passage-ranking", "semantic-search", "dense-retrieval"],
-
-    # 3. Audio & Speech
-    "speech-recognition": ["speech-recognition", "automatic-speech-recognition", "asr", "dialect-speech-recognition", "multilingual-speech-recognition"],
-    "speech-translation": ["speech-translation", "end-to-end-speech-translation", "speech-to-text-translation"],
-    "audio-classification": ["audio-classification", "sound-event-detection", "acoustic-scene-classification", "bioacoustic-monitoring", "bird-song-classification"],
-    "speaker-recognition": ["speaker-identification", "speaker-verification", "speaker-diarization"],
-    "audio-generation-synthesis": ["speech-synthesis", "text-to-speech", "audio-captioning", "symbolic-music-modeling", "music-transcription"],
-
-    # 4. Multimodal & Reasoning
-    "visual-question-answering": ["visual-question-answering", "vqa", "chart-qa", "plot-qa", "diagram-qa", "document-vqa", "medical-vqa"],
-    "document-understanding": ["document-understanding", "document-layout-analysis", "table-recognition", "key-information-extraction", "form-understanding"],
-    "image-text-retrieval": ["image-text-retrieval", "visual-grounding", "phrase-grounding", "image-captioning"],
-    "action-recognition": ["action-recognition", "activity-recognition", "human-action-recognition", "video-action-detection"],
-    "embodied-ai": ["robot-manipulation", "imitation-learning", "reinforcement-learning", "trajectory-forecasting", "autonomous-driving", "visuomotor-control"],
-
-    # 5. Tabular, Time-Series & Healthcare
-    "tabular-classification": ["tabular-classification", "binary-classification", "multiclass-classification", "fraud-detection", "credit-scoring"],
-    "time-series-forecasting": ["time-series-forecasting", "multivariate-forecasting", "energy-demand-forecasting", "traffic-flow-prediction", "weather-forecasting"],
-    "anomaly-detection": ["anomaly-detection", "industrial-anomaly-detection", "network-intrusion-detection", "outlier-detection"],
-    "clinical-risk-prediction": ["clinical-risk-prediction", "patient-mortality-prediction", "sepsis-prediction", "readmission-prediction", "decompensation-prediction"],
-    "graph-learning": ["node-classification", "graph-classification", "link-prediction", "heterogeneous-graph-learning", "knowledge-graph-completion"],
-    "scientific-modeling": ["molecular-property-prediction", "protein-structure-prediction", "drug-target-interaction", "climate-modeling", "earth-system-modeling"],
-    "agricultural-monitoring": ["crop-yield-prediction", "phenology-tracking", "soil-moisture-estimation", "agricultural-monitoring"],
-}
+from scripts.taxonomy_registry import FAMILY_TO_TASKS as CANONICAL_TASK_FAMILIES
 
 
 # ==============================================================================
@@ -732,7 +632,7 @@ class MigrationPlanningEngine:
                 )
 
         # 6. Manual Review Records (Category C)
-        # ProteinNet language ambiguity
+        # ProteinNet and ambiguous language datasets deferred
         for did, reason in EXCLUDED_LANGUAGE_MANUAL_REVIEW.items():
             if did in self.datasets:
                 self.proposed_corrections.append(
@@ -744,6 +644,27 @@ class MigrationPlanningEngine:
                         proposed_value="DEFERRED_FOR_MANUAL_REVIEW",
                         category="Category C (Manual Review)",
                         rule_id="LANG-002",
+                        evidence_url=self.datasets[did].get("homepage_url"),
+                        evidence_explanation=reason,
+                        confidence="low",
+                        dependencies=[],
+                        ratchet_impact="requires_manual_approval",
+                        approval_required=True,
+                    )
+                )
+
+        # Unverified sample-count units deferred (SMP-001)
+        for did, reason in EXCLUDED_UNIT_MANUAL_REVIEW.items():
+            if did in self.datasets:
+                self.proposed_corrections.append(
+                    ProposedCorrection(
+                        dataset_id=did,
+                        file_path=f"data/datasets/{did}.json",
+                        field_path="sample_count.unit",
+                        current_value=self.datasets[did].get("sample_count", {}).get("unit"),
+                        proposed_value="DEFERRED_FOR_MANUAL_REVIEW",
+                        category="Category C (Manual Review)",
+                        rule_id="SMP-001",
                         evidence_url=self.datasets[did].get("homepage_url"),
                         evidence_explanation=reason,
                         confidence="low",
@@ -941,20 +862,32 @@ class MigrationPlanningEngine:
                         ),
                     })
 
-        retained = [
-            {
-                "dataset_id": "proteinnet",
+        retained = []
+        for did, reason in sorted(EXCLUDED_LANGUAGE_MANUAL_REVIEW.items()):
+            retained.append({
+                "dataset_id": did,
                 "field_path": "languages",
-                "current_value": self.datasets.get("proteinnet", {}).get("languages"),
+                "current_value": self.datasets.get(did, {}).get("languages"),
                 "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
                 "rule_id": "LANG-002",
                 "reasoning": (
-                    "Biological amino acid sequence coordinates. Not human natural language despite NLP sequence modality. "
-                    "Maintainer decision: retain grandfathered exception without fabricating language tags."
+                    f"{reason} Maintainer decision: retain grandfathered exception without fabricating unverified language tags."
                 ),
-                "official_source_url": self.datasets.get("proteinnet", {}).get("homepage_url"),
-            }
-        ]
+                "official_source_url": self.datasets.get(did, {}).get("homepage_url"),
+            })
+
+        for did, reason in sorted(EXCLUDED_UNIT_MANUAL_REVIEW.items()):
+            retained.append({
+                "dataset_id": did,
+                "field_path": "sample_count.unit",
+                "current_value": self.datasets.get(did, {}).get("sample_count", {}).get("unit"),
+                "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+                "rule_id": "SMP-001",
+                "reasoning": (
+                    f"{reason} Maintainer decision: retain grandfathered exception without assigning generic or unverified units."
+                ),
+                "official_source_url": self.datasets.get(did, {}).get("homepage_url"),
+            })
 
         return {
             "$schema": "https://json-schema.org/draft/2020-12/schema",

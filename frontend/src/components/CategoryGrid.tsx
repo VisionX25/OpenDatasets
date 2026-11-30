@@ -6,6 +6,7 @@ import {
   Table,
   Cpu,
   Layers,
+  Network,
   Check,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -25,6 +26,7 @@ const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
   'tabular-time-series': Table,
   'multimodal-generative': Cpu,
   'evaluation-benchmarks': Layers,
+  'graph': Network,
 }
 
 export const CategoryGrid: React.FC<CategoryGridProps> = ({

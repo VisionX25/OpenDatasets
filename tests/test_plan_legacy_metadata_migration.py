@@ -96,7 +96,7 @@ def test_multi_violation_dependency_pairing() -> None:
 
 
 def test_simulation_on_isolated_temp_catalog() -> None:
-    """Verify that dry-run simulation generates zero fatal errors, zero new violations, and resolves 163 exceptions."""
+    """Verify that dry-run simulation generates zero fatal errors, zero new violations, and resolves 134 verified exceptions."""
     engine = MigrationPlanningEngine()
     engine.load_catalog()
     engine.load_baseline()
@@ -108,12 +108,29 @@ def test_simulation_on_isolated_temp_catalog() -> None:
     assert sim["total_datasets_simulated"] == 875
     assert sim["fatal_errors_count"] == 0
     assert sim["new_violations_count"] == 0
-    assert sim["resolved_violations_count"] == 163
-    assert sim["remaining_violations_count"] == 1
+    assert sim["resolved_violations_count"] == 134
+    assert sim["remaining_violations_count"] == 30
 
-    # The 1 remaining violation must be proteinnet's LANG-002
-    remaining_fps = sim["remaining_violations_count"]
-    assert remaining_fps == 1
+
+def test_contradiction_detection_and_rejection() -> None:
+    """Verify that ambiguous or contradictory records (cord, marmot, m6doc, medqa, proteinnet, unverified units) are deferred."""
+    engine = MigrationPlanningEngine()
+    engine.load_catalog()
+    engine.load_baseline()
+    engine.plan_corrections()
+
+    # Ambiguous language records must NOT be in Category B
+    cat_b_dids = {c.dataset_id for c in engine.proposed_corrections if "Category B" in c.category}
+    for deferred_id in ["cord", "marmot", "m6doc", "medqa-medical-exam-qa", "proteinnet"]:
+        assert deferred_id not in cat_b_dids, f"{deferred_id} should be deferred, not in Category B"
+
+    # All 25 SMP-001 records must be deferred for manual review (not in Category B)
+    smp_corrs = [c for c in engine.proposed_corrections if c.rule_id == "SMP-001"]
+    assert len(smp_corrs) == 25
+    for c in smp_corrs:
+        assert c.category == "Category C (Manual Review)"
+        assert c.approval_required is True
+        assert c.ratchet_impact == "requires_manual_approval"
 
 
 def test_authoritative_catalog_and_baseline_immutability() -> None:
@@ -181,7 +198,7 @@ def test_cli_main_dry_run_reports(tmp_path: Path) -> None:
         data = json.load(f)
     assert data["metadata"]["dataset_count"] == 875
     assert data["simulation_results"]["simulation_status"] == "success"
-    assert data["simulation_results"]["resolved_violations_count"] == 163
+    assert data["simulation_results"]["resolved_violations_count"] == 134
 
 
 def test_generate_evidence_manifest(tmp_path: Path) -> None:
@@ -198,10 +215,11 @@ def test_generate_evidence_manifest(tmp_path: Path) -> None:
     with open(out_manifest, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
-    assert manifest["summary"]["total_corrections"] == 163
-    assert manifest["summary"]["retained_manual_review"] == 1
+    assert manifest["summary"]["total_corrections"] == 134
+    assert manifest["summary"]["retained_manual_review"] == 30
     assert manifest["summary"]["split_discrepancy_records_audited"] == 29
-    assert len(manifest["corrections"]) == 163
+    assert len(manifest["corrections"]) == 134
+    assert len(manifest["retained_exceptions"]) == 30
 
     sample = manifest["corrections"][0]
     for key in (

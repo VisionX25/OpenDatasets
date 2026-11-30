@@ -1,12 +1,45 @@
 {
   "bootstrap_commit": "54a4bf7ccb9ed95b4a8cd686a1d88cb8dcd51baf",
-  "generated_at_commit": "768b0c4b3030b4b2f9bb1077ac8b50b4a1460d38",
+  "generated_at_commit": "100e3d041b2ddf9968071c7064efb936dec72cd3",
   "schema_version": "1.0",
-  "total_violations": 1,
+  "total_violations": 30,
   "violation_counts_by_rule": {
-    "LANG-002": 1
+    "LANG-002": 5,
+    "SMP-001": 25
   },
   "violations": [
+    {
+      "dataset_id": "cord",
+      "field_path": "languages",
+      "file_path": "data/datasets/cord.json",
+      "fingerprint": "LANG-002:cord:languages",
+      "message": "Textual NLP dataset is missing required 'languages' metadata",
+      "rule_id": "LANG-002"
+    },
+    {
+      "dataset_id": "m6doc",
+      "field_path": "languages",
+      "file_path": "data/datasets/m6doc.json",
+      "fingerprint": "LANG-002:m6doc:languages",
+      "message": "Textual NLP dataset is missing required 'languages' metadata",
+      "rule_id": "LANG-002"
+    },
+    {
+      "dataset_id": "marmot",
+      "field_path": "languages",
+      "file_path": "data/datasets/marmot.json",
+      "fingerprint": "LANG-002:marmot:languages",
+      "message": "Textual NLP dataset is missing required 'languages' metadata",
+      "rule_id": "LANG-002"
+    },
+    {
+      "dataset_id": "medqa-medical-exam-qa",
+      "field_path": "languages",
+      "file_path": "data/datasets/medqa-medical-exam-qa.json",
+      "fingerprint": "LANG-002:medqa-medical-exam-qa:languages",
+      "message": "Textual NLP dataset is missing required 'languages' metadata",
+      "rule_id": "LANG-002"
+    },
     {
       "dataset_id": "proteinnet",
       "field_path": "languages",
@@ -14,6 +47,206 @@
       "fingerprint": "LANG-002:proteinnet:languages",
       "message": "Textual NLP dataset is missing required 'languages' metadata",
       "rule_id": "LANG-002"
+    },
+    {
+      "dataset_id": "argo-ocean-profiling-floats",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/argo-ocean-profiling-floats.json",
+      "fingerprint": "SMP-001:argo-ocean-profiling-floats:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "berkeley-earth-temperature",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/berkeley-earth-temperature.json",
+      "fingerprint": "SMP-001:berkeley-earth-temperature:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "cams-atmospheric-composition",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/cams-atmospheric-composition.json",
+      "fingerprint": "SMP-001:cams-atmospheric-composition:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "chirps-precipitation",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/chirps-precipitation.json",
+      "fingerprint": "SMP-001:chirps-precipitation:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "ebird-basic-dataset",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/ebird-basic-dataset.json",
+      "fingerprint": "SMP-001:ebird-basic-dataset:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "era5-atmospheric-reanalysis",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/era5-atmospheric-reanalysis.json",
+      "fingerprint": "SMP-001:era5-atmospheric-reanalysis:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "era5-land-reanalysis",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/era5-land-reanalysis.json",
+      "fingerprint": "SMP-001:era5-land-reanalysis:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "gbif-occurrence-data",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/gbif-occurrence-data.json",
+      "fingerprint": "SMP-001:gbif-occurrence-data:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "gfed-fire-emissions",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/gfed-fire-emissions.json",
+      "fingerprint": "SMP-001:gfed-fire-emissions:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "grdc-river-discharge",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/grdc-river-discharge.json",
+      "fingerprint": "SMP-001:grdc-river-discharge:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "hadcrut5-temperature",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/hadcrut5-temperature.json",
+      "fingerprint": "SMP-001:hadcrut5-temperature:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "hydrosheds-hydrographic-data",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/hydrosheds-hydrographic-data.json",
+      "fingerprint": "SMP-001:hydrosheds-hydrographic-data:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "jrc-global-surface-water",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/jrc-global-surface-water.json",
+      "fingerprint": "SMP-001:jrc-global-surface-water:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "modis-mcd64a1-burned-area",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/modis-mcd64a1-burned-area.json",
+      "fingerprint": "SMP-001:modis-mcd64a1-burned-area:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "modis-mod13q1-vegetation-indices",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/modis-mod13q1-vegetation-indices.json",
+      "fingerprint": "SMP-001:modis-mod13q1-vegetation-indices:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nasa-firms-active-fire",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nasa-firms-active-fire.json",
+      "fingerprint": "SMP-001:nasa-firms-active-fire:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nasa-gedi-l4a-biomass",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nasa-gedi-l4a-biomass.json",
+      "fingerprint": "SMP-001:nasa-gedi-l4a-biomass:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nasa-gistemp-v4",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nasa-gistemp-v4.json",
+      "fingerprint": "SMP-001:nasa-gistemp-v4:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nasa-gpm-imerg-precipitation",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nasa-gpm-imerg-precipitation.json",
+      "fingerprint": "SMP-001:nasa-gpm-imerg-precipitation:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nasa-merra2-reanalysis",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nasa-merra2-reanalysis.json",
+      "fingerprint": "SMP-001:nasa-merra2-reanalysis:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "noaa-coral-reef-watch-5km",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/noaa-coral-reef-watch-5km.json",
+      "fingerprint": "SMP-001:noaa-coral-reef-watch-5km:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "noaaglobaltemp-surface-temperature",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/noaaglobaltemp-surface-temperature.json",
+      "fingerprint": "SMP-001:noaaglobaltemp-surface-temperature:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "nsf-neon-ecological-data",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/nsf-neon-ecological-data.json",
+      "fingerprint": "SMP-001:nsf-neon-ecological-data:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "water-quality-portal",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/water-quality-portal.json",
+      "fingerprint": "SMP-001:water-quality-portal:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
+    },
+    {
+      "dataset_id": "worldclim-2",
+      "field_path": "sample_count.unit",
+      "file_path": "data/datasets/worldclim-2.json",
+      "fingerprint": "SMP-001:worldclim-2:sample_count.unit",
+      "message": "Missing required 'unit' in sample_count metadata",
+      "rule_id": "SMP-001"
     }
   ]
 }

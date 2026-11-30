@@ -37,7 +37,7 @@ def test_get_canonical_task_family() -> None:
     # Exact known tasks
     assert get_canonical_task_family("image-classification") == "image-classification"
     assert get_canonical_task_family("question-answering") == "question-answering"
-    assert get_canonical_task_family("sentiment-analysis") == "sentiment-analysis"
+    assert get_canonical_task_family("sentiment-analysis") == "text-classification"
     assert get_canonical_task_family("object-detection") == "object-detection"
 
     # Case insensitivity & whitespace trimming
@@ -125,3 +125,75 @@ def test_cli_main(capsys: pytest.CaptureFixture[str]) -> None:
     data = json.loads(captured_json.out)
     assert data["total_datasets"] == 875
     assert data["task_coverage_ratio"] == 1.0
+
+
+def test_semantic_domain_correctness() -> None:
+    """Verify that task mappings preserve scientific domain, modality, and task type.
+
+    Explicitly tests against historic flawed regex substring collisions:
+    - Unanchored 'ner' collisions in generation
+    - Unanchored 'detection' collisions in signals/climate/moderation
+    - Unanchored 'tracking' collisions in dialogue/emotion
+    - Unanchored 'alignment' collisions in geometry vs safety
+    - Unanchored 'graph' collisions in polysomnography/seismocardiography
+    """
+    # 1. Prompt counterexamples
+    assert get_canonical_task_family("agricultural-robotics") == "embodied-ai"
+    assert get_canonical_task_family("audio-generation") == "audio-synthesis"
+    assert get_canonical_task_family("acoustic-scene-classification") == "audio-classification"
+    assert get_canonical_task_family("ai-generated-text-detection") == "text-classification"
+    assert get_canonical_task_family("arrhythmia-detection") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("aquatic-ecosystem-health-monitoring") == "environmental-monitoring"
+
+    # 2. Audio & Acoustic purity (no mapping to vision object-detection or text NER)
+    assert get_canonical_task_family("acoustic-event-detection") == "audio-classification"
+    assert get_canonical_task_family("sound-event-detection") == "audio-classification"
+    assert get_canonical_task_family("pathological-voice-detection") == "acoustic-analysis"
+    assert get_canonical_task_family("pitch-detection") == "music-information-retrieval"
+    assert get_canonical_task_family("speech-emotion-recognition") == "audio-classification"
+
+    # 3. OCR / Scene Text (never general object-detection)
+    assert get_canonical_task_family("curved-text-detection") == "optical-character-recognition"
+    assert get_canonical_task_family("scene-text-detection") == "optical-character-recognition"
+    assert get_canonical_task_family("scene-text-localization") == "optical-character-recognition"
+    assert get_canonical_task_family("text-detection") == "optical-character-recognition"
+    assert get_canonical_task_family("table-detection") == "document-understanding"
+
+    # 4. Biomedical Signals (never object-detection or graph-learning)
+    assert get_canonical_task_family("atrial-fibrillation-detection") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("heartbeat-detection") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("fetal-hypoxia-detection") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("sleep-apnea-detection") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("polysomnography-analysis") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("seismocardiography") == "biomedical-signal-analysis"
+    assert get_canonical_task_family("waveform-segmentation") == "biomedical-signal-analysis"
+
+    # 5. Environmental & Climate (never object-detection or clinical)
+    assert get_canonical_task_family("active-fire-detection") == "environmental-monitoring"
+    assert get_canonical_task_family("biomass-burning-accounting") == "environmental-monitoring"
+    assert get_canonical_task_family("climate-anomaly-detection") == "earth-climate-modeling"
+    assert get_canonical_task_family("crop-phenology-tracking") == "agricultural-monitoring"
+    assert get_canonical_task_family("thermal-anomaly-tracking") == "environmental-monitoring"
+    assert get_canonical_task_family("vegetation-health-monitoring") == "agricultural-monitoring"
+
+    # 6. Graph Learning (never tabular-classification or tabular-regression)
+    assert get_canonical_task_family("graph-classification") == "graph-learning"
+    assert get_canonical_task_family("node-classification") == "graph-learning"
+    assert get_canonical_task_family("graph-regression") == "graph-learning"
+    assert get_canonical_task_family("link-prediction") == "graph-learning"
+
+    # 7. Alignment / Geometry (never safety-alignment)
+    assert get_canonical_task_family("face-alignment") == "pose-estimation"
+    assert get_canonical_task_family("image-alignment") == "image-classification"
+
+    # 8. Tracking & SLAM (no dialogue or emotion in visual-tracking)
+    assert get_canonical_task_family("dialogue-state-tracking") == "dialogue-systems"
+    assert get_canonical_task_family("visual-slam") == "slam-and-odometry"
+    assert get_canonical_task_family("lidar-odometry") == "slam-and-odometry"
+    assert get_canonical_task_family("robot-localization") == "slam-and-odometry"
+
+    # 9. NLP & Content Moderation (never object-detection)
+    assert get_canonical_task_family("hate-speech-detection") == "text-classification"
+    assert get_canonical_task_family("spam-detection") == "text-classification"
+    assert get_canonical_task_family("customer-segmentation") == "tabular-classification"
+
