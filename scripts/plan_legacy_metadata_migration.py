@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
@@ -32,6 +33,7 @@ if str(REPO_ROOT) not in sys.path:
 DEFAULT_DATASETS_DIR = REPO_ROOT / "data" / "datasets"
 DEFAULT_BASELINE_FILE = REPO_ROOT / "data" / "legacy-baseline.json"
 DEFAULT_SCHEMA_FILE = REPO_ROOT / "schemas" / "dataset.v1.schema.json"
+DEFAULT_TRUSTED_BASE = "95b963dcaeb86cc1269730ba1c5ef224f098fe27"
 
 
 # ==============================================================================
@@ -528,18 +530,40 @@ class MigrationPlanningEngine:
 
     def __init__(
         self,
-        datasets_dir: Path = DEFAULT_DATASETS_DIR,
-        baseline_file: Path = DEFAULT_BASELINE_FILE,
+        datasets_dir: Path | None = None,
+        baseline_file: Path | None = None,
         schema_file: Path = DEFAULT_SCHEMA_FILE,
+        trusted_base: str | None = DEFAULT_TRUSTED_BASE,
     ):
-        self.datasets_dir = datasets_dir
-        self.baseline_file = baseline_file
         self.schema_file = schema_file
+        self.trusted_base = trusted_base
+        self._temp_extracted_dir: str | None = None
+
+        if datasets_dir is not None:
+            self.datasets_dir = datasets_dir
+        elif trusted_base is not None:
+            td = tempfile.mkdtemp(prefix="historical_datasets_")
+            self._temp_extracted_dir = td
+            subprocess.run(
+                ["bash", "-c", f"git archive {trusted_base} data/datasets/ | tar -x -C {td}"],
+                cwd=REPO_ROOT,
+                check=True,
+                capture_output=True,
+            )
+            self.datasets_dir = Path(td) / "data" / "datasets"
+        else:
+            self.datasets_dir = DEFAULT_DATASETS_DIR
+
+        self.baseline_file = baseline_file or DEFAULT_BASELINE_FILE
         self.datasets: dict[str, dict[str, Any]] = {}
         self.raw_files: dict[str, Path] = {}
         self.baseline_violations: list[dict[str, Any]] = []
         self.violations_by_dataset: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.proposed_corrections: list[ProposedCorrection] = []
+
+    def __del__(self) -> None:
+        if self._temp_extracted_dir and os.path.exists(self._temp_extracted_dir):
+            shutil.rmtree(self._temp_extracted_dir, ignore_errors=True)
 
     def load_catalog(self) -> None:
         """Load all dataset JSON files."""
@@ -556,11 +580,29 @@ class MigrationPlanningEngine:
 
     def load_baseline(self) -> None:
         """Load legacy baseline exceptions."""
+        if self.trusted_base:
+            try:
+                res = subprocess.run(
+                    ["git", "show", f"{self.trusted_base}:data/legacy-baseline.json"],
+                    cwd=REPO_ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                b = json.loads(res.stdout)
+                self.baseline_violations = b.get("violations", [])
+                self.violations_by_dataset.clear()
+                for v in self.baseline_violations:
+                    self.violations_by_dataset[v["dataset_id"]].append(v)
+                return
+            except Exception:
+                pass
         if not self.baseline_file.exists():
             return
         with open(self.baseline_file, "r", encoding="utf-8") as f:
             b = json.load(f)
         self.baseline_violations = b.get("violations", [])
+        self.violations_by_dataset.clear()
         for v in self.baseline_violations:
             self.violations_by_dataset[v["dataset_id"]].append(v)
 
@@ -581,7 +623,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path=lic_plan["field_path"],
                         current_value=lic_plan["current_value"],
                         proposed_value=lic_plan["proposed_value"],
@@ -601,7 +643,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path=lang_plan["field_path"],
                         current_value=lang_plan["current_value"],
                         proposed_value=lang_plan["proposed_value"],
@@ -626,7 +668,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path="languages",
                         current_value=curr_langs,
                         proposed_value=lang_list,
@@ -647,7 +689,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path="sample_count.unit",
                         current_value=curr_unit,
                         proposed_value=unit_plan["unit"],
@@ -675,7 +717,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path="formatting.trailing_newline",
                         current_value="missing_newline",
                         proposed_value="present_newline",
@@ -696,7 +738,7 @@ class MigrationPlanningEngine:
                 self.proposed_corrections.append(
                     ProposedCorrection(
                         dataset_id=did,
-                        file_path=str(self.raw_files[did].relative_to(REPO_ROOT)),
+                        file_path=f"data/datasets/{did}.json",
                         field_path="languages",
                         current_value=self.datasets[did].get("languages", []),
                         proposed_value="DEFERRED_FOR_MANUAL_REVIEW",
@@ -1037,8 +1079,9 @@ class MigrationPlanningEngine:
 
 def main(args: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase 4 Legacy Metadata Migration Planning Engine")
-    parser.add_argument("--datasets-dir", type=Path, default=DEFAULT_DATASETS_DIR)
-    parser.add_argument("--baseline-file", type=Path, default=DEFAULT_BASELINE_FILE)
+    parser.add_argument("--datasets-dir", type=Path, default=None)
+    parser.add_argument("--baseline-file", type=Path, default=None)
+    parser.add_argument("--trusted-base", type=str, default=DEFAULT_TRUSTED_BASE)
     parser.add_argument("--output-json", type=Path, default=None)
     parser.add_argument("--output-md", type=Path, default=None)
     parser.add_argument("--output-manifest", type=Path, default=None)
@@ -1050,6 +1093,7 @@ def main(args: list[str] | None = None) -> int:
     engine = MigrationPlanningEngine(
         datasets_dir=parsed.datasets_dir,
         baseline_file=parsed.baseline_file,
+        trusted_base=parsed.trusted_base,
     )
 
     if not parsed.quiet:
