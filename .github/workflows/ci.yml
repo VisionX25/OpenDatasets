@@ -202,13 +202,13 @@ jobs:
         working-directory: frontend
         env:
           DEPLOY_BASE: /${{ github.event.repository.name }}/
-        run: |
-          npm run build
-          python3 ../scripts/prepare_pages.py
+        run: npm run build
+
+      - name: Prepare Pages SPA routing entries
+        run: python3 scripts/prepare_pages.py
 
       - name: Strict production catalog integrity verification
-        run: |
-          python3 scripts/verify_production_catalog.py
+        run: python3 scripts/verify_production_catalog.py
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

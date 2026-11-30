@@ -11,6 +11,9 @@ CATEGORIES = (
 )
 
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
 def prepare_pages(output: Path, slugs: list[str]) -> int:
     index = output / "index.html"
     if not index.is_file():
@@ -35,12 +38,18 @@ def prepare_pages(output: Path, slugs: list[str]) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("frontend/dist"))
-    parser.add_argument("--catalog", type=Path, default=Path("frontend/public/data/catalog.json"))
+    parser.add_argument("--output", type=Path, default=REPO_ROOT / "frontend" / "dist")
+    parser.add_argument(
+        "--catalog",
+        type=Path,
+        default=REPO_ROOT / "frontend" / "dist" / "data" / "catalog.json",
+    )
     args = parser.parse_args()
-    catalog_path = args.catalog
-    if not catalog_path.exists() and (args.output / "data" / "catalog.json").exists():
-        catalog_path = args.output / "data" / "catalog.json"
+    output_dir = args.output if args.output.is_absolute() else (REPO_ROOT / args.output)
+    catalog_path = args.catalog if args.catalog.is_absolute() else (REPO_ROOT / args.catalog)
+
+    if not catalog_path.is_file():
+        raise FileNotFoundError(f"Production catalog not found at {catalog_path}")
     records = json.loads(catalog_path.read_text(encoding="utf-8"))
-    count = prepare_pages(args.output, [record["slug"] for record in records])
-    print(f"Prepared {count} deep-link entry points and 404.html in {args.output}")
+    count = prepare_pages(output_dir, [record["slug"] for record in records])
+    print(f"Prepared {count} deep-link entry points and 404.html in {output_dir}")
