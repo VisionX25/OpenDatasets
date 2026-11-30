@@ -153,6 +153,7 @@ export type CategoryId =
   | 'tabular-time-series'
   | 'multimodal-generative'
   | 'evaluation-benchmarks'
+  | 'graph'
 
 export interface CategoryDefinition {
   id: CategoryId

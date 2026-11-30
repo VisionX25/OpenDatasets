@@ -37,6 +37,11 @@ export const CATEGORIES: CategoryDefinition[] = [
     name: 'Evaluation & Benchmarks',
     description: 'Standardized evaluation datasets, human preference benchmarks, and safety audits.',
   },
+  {
+    id: 'graph',
+    name: 'Graph Learning',
+    description: 'Graph neural networks, citation networks, knowledge graphs, and molecular topologies.',
+  },
 ]
 
 export interface CategoryAccent {
@@ -162,6 +167,23 @@ export const CATEGORY_ACCENTS: Record<CategoryId, CategoryAccent> = {
     hoverIconBg:
       'group-hover:bg-cyan-100 group-hover:text-cyan-700 dark:group-hover:bg-cyan-900/50 dark:group-hover:text-cyan-300 group-focus-visible:bg-cyan-100 group-focus-visible:text-cyan-700 dark:group-focus-visible:bg-cyan-900/50 dark:group-focus-visible:text-cyan-300',
   },
+  'graph': {
+    id: 'graph',
+    name: 'Graph Learning',
+    colorName: 'Teal',
+    hex: '#0D9488',
+    selectedCardBg: 'bg-teal-50/70 dark:bg-teal-950/40',
+    selectedCardBorder: 'border-teal-500 dark:border-teal-400',
+    selectedIconBg: 'bg-teal-600 text-white dark:bg-teal-500',
+    selectedCheckBg: 'bg-teal-600 text-white dark:bg-teal-500',
+    selectedBadge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300',
+    focusRing: 'focus-visible:ring-teal-500',
+    hoverCardBorder:
+      'hover:border-teal-400 dark:hover:border-teal-500 focus-visible:border-teal-400 dark:focus-visible:border-teal-500',
+    hoverCardBg: 'hover:bg-teal-50/50 dark:hover:bg-teal-950/20',
+    hoverIconBg:
+      'group-hover:bg-teal-100 group-hover:text-teal-700 dark:group-hover:bg-teal-900/50 dark:group-hover:text-teal-300 group-focus-visible:bg-teal-100 group-focus-visible:text-teal-700 dark:group-focus-visible:bg-teal-900/50 dark:group-focus-visible:text-teal-300',
+  },
 }
 
 export function getCategoryAccent(categoryId: CategoryId): CategoryAccent {
@@ -246,12 +268,36 @@ export function matchesCategory(
       return modalities.includes('nlp')
 
     case 'audio-speech':
-      return modalities.includes('audio')
+      return (
+        modalities.includes('audio') ||
+        tasks.some((t) => typeof t === 'string' && (t.includes('music') || t.includes('audio') || t.includes('midi'))) ||
+        tags.some((t) => typeof t === 'string' && (t === 'music' || t === 'midi' || t === 'symbolic-music'))
+      )
 
     case 'tabular-time-series':
       return (
         modalities.includes('tabular') ||
         modalities.includes('time-series')
+      )
+
+    case 'graph':
+      return (
+        modalities.includes('graph') ||
+        tasks.some(
+          (t) =>
+            typeof t === 'string' &&
+            (t.includes('graph') ||
+              t === 'node-classification' ||
+              t === 'link-prediction'),
+        ) ||
+        tags.some(
+          (t) =>
+            typeof t === 'string' &&
+            (t === 'graph' ||
+              t === 'knowledge-graph' ||
+              t === 'gnn' ||
+              t === 'network'),
+        )
       )
 
     case 'multimodal-generative':
@@ -481,6 +527,7 @@ export function countDatasetsPerCategory(
     'tabular-time-series': 0,
     'multimodal-generative': 0,
     'evaluation-benchmarks': 0,
+    'graph': 0,
   }
 
   for (const ds of datasets) {

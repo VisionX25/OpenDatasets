@@ -120,7 +120,9 @@ def test_scenario_a_unchanged_legacy_catalog_passes_ratchet() -> None:
     assert passed == 875
     assert metrics["fatal_errors"] == 0
     assert metrics["blocking_findings"] == 0
-    assert metrics["grandfathered_violations"] == 164
+    with open(DEFAULT_BASELINE_PATH, "r", encoding="utf-8") as f:
+        baseline_count = len(json.load(f).get("violations", []))
+    assert metrics["grandfathered_violations"] == baseline_count
     assert metrics["new_violations"] == 0
 
 

@@ -325,6 +325,45 @@ describe('Dataset Search and Filtering Logic', () => {
     expect(matchesCategory(mockCifar, 'natural-language-processing')).toBe(false)
   })
 
+  it('matches graph datasets to explicit graph category and not tabular-time-series', () => {
+    const graphDataset: DatasetMetadata = {
+      ...mockIris,
+      id: 'mag240m',
+      name: 'MAG240M-LSC Graph Benchmark',
+      modalities: ['graph'],
+      tasks: ['node-classification'],
+      tags: ['graph', 'ogb'],
+    }
+    expect(matchesCategory(graphDataset, 'graph')).toBe(true)
+    expect(matchesCategory(graphDataset, 'tabular-time-series')).toBe(false)
+    expect(matchesCategory(graphDataset, 'computer-vision')).toBe(false)
+
+    // A dataset with both graph and tabular modalities matches both
+    const hybridDataset: DatasetMetadata = {
+      ...mockIris,
+      id: 'ogbl-wikikg2',
+      name: 'OGBL WikiKG2 Knowledge Graph',
+      modalities: ['graph', 'tabular'],
+      tasks: ['link-prediction', 'knowledge-graph-completion'],
+      tags: ['graph', 'knowledge-graph'],
+    }
+    expect(matchesCategory(hybridDataset, 'graph')).toBe(true)
+    expect(matchesCategory(hybridDataset, 'tabular-time-series')).toBe(true)
+  })
+
+  it('matches symbolic music datasets to audio-speech category', () => {
+    const midiDataset: DatasetMetadata = {
+      ...mockIris,
+      id: 'lakh-midi',
+      name: 'Lakh MIDI Dataset',
+      modalities: ['other'],
+      tasks: ['symbolic-music-modeling'],
+      tags: ['midi', 'music', 'symbolic-music'],
+    }
+    expect(matchesCategory(midiDataset, 'audio-speech')).toBe(true)
+    expect(matchesCategory(midiDataset, 'natural-language-processing')).toBe(false)
+  })
+
   // 5. Multi-category matching
   it('supports multi-category matching (e.g. computer vision AND benchmark)', () => {
     // CIFAR-10 has modality 'vision' and tag 'benchmark'
@@ -877,6 +916,10 @@ describe('Category Selection Visual Refinement (Task 06.2)', () => {
     // 6. Evaluation & Benchmarks: Cyan #06B6D4
     expect(CATEGORY_ACCENTS['evaluation-benchmarks'].hex).toBe('#06B6D4')
     expect(CATEGORY_ACCENTS['evaluation-benchmarks'].colorName).toBe('Cyan')
+
+    // 7. Graph Learning: Teal #0D9488
+    expect(CATEGORY_ACCENTS['graph'].hex).toBe('#0D9488')
+    expect(CATEGORY_ACCENTS['graph'].colorName).toBe('Teal')
   })
 
   it('provides getCategoryAccent helper that returns full accent configuration', () => {
