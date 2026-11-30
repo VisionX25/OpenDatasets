@@ -95,7 +95,10 @@ def run_scientific_premerge_review(
     repo_root: Path,
     base_sha: str,
     head_sha: str = "HEAD",
+    evaluated_merge_sha: str | None = None,
     pr_number: int | None = None,
+    run_id: int | None = None,
+    run_attempt: int | None = None,
     datasets_dir: Path | None = None,
     schema_path: Path | None = None,
     baseline_path: Path | None = None,
@@ -105,6 +108,7 @@ def run_scientific_premerge_review(
 ) -> dict[str, Any]:
     """Execute the full Phase 5 scientific pre-merge audit pipeline."""
     start_time = time.monotonic()
+    resolved_merge_sha = evaluated_merge_sha or head_sha
     ds_dir = datasets_dir or (repo_root / "data" / "datasets" if repo_root != REPO_ROOT else DEFAULT_DATA_DIR)
     sch_path = schema_path or (repo_root / "schemas" / "dataset.v1.schema.json" if repo_root != REPO_ROOT else DEFAULT_SCHEMA_PATH)
     base_path = baseline_path or (repo_root / "data" / "legacy-baseline.json" if repo_root != REPO_ROOT else DEFAULT_BASELINE_PATH)
@@ -116,7 +120,12 @@ def run_scientific_premerge_review(
 
     # 1. Immutable Change Detection & Field-Level Diff
     try:
-        change_report = detect_pr_dataset_changes(repo_root, base_sha=base_sha, head_sha=head_sha)
+        change_report = detect_pr_dataset_changes(
+            repo_root,
+            base_sha=base_sha,
+            head_sha=head_sha,
+            evaluated_merge_sha=resolved_merge_sha if resolved_merge_sha != "WORKTREE" else None,
+        )
     except GitHistoryError as exc:
         blocking_findings.append(
             {
@@ -127,7 +136,9 @@ def run_scientific_premerge_review(
         )
         change_report = {
             "base_sha": base_sha,
+            "effective_base_sha": base_sha,
             "head_sha": head_sha,
+            "evaluated_merge_sha": resolved_merge_sha,
             "has_dataset_changes": False,
             "counts": {"added": 0, "modified": 0, "deleted": 0, "renamed": 0, "total_affected": 0},
             "affected_dataset_ids": [],
@@ -332,11 +343,11 @@ def run_scientific_premerge_review(
                     }
                 )
 
-    # 5. Incremental Semantic Duplicate Screening (from immutable head_sha when available)
-    if datasets_dir is None and head_sha != "WORKTREE" and not any(
+    # 5. Incremental Semantic Duplicate Screening (from evaluated_merge_sha catalog)
+    if datasets_dir is None and resolved_merge_sha != "WORKTREE" and not any(
         f["category"] == "missing_git_history" for f in blocking_findings
     ):
-        catalog_records = load_catalog_records_from_git(repo_root, head_sha)
+        catalog_records = load_catalog_records_from_git(repo_root, resolved_merge_sha)
     else:
         catalog_records = load_catalog_records(ds_dir) if ds_dir.is_dir() else []
     dup_report = screen_incremental_duplicates(catalog_records, affected_ids)
@@ -380,8 +391,12 @@ def run_scientific_premerge_review(
     return {
         "schema_version": REPORT_SCHEMA_VERSION,
         "pr_number": pr_number,
+        "run_id": run_id,
+        "run_attempt": run_attempt,
         "base_sha": base_sha,
+        "merge_base_sha": change_report.get("effective_base_sha", base_sha),
         "head_sha": head_sha,
+        "evaluated_merge_sha": resolved_merge_sha,
         "overall_status": overall_status,
         "affected_dataset_ids": sorted(affected_ids),
         "change_summary": {
@@ -491,8 +506,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Phase 5 scientific pre-merge review")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     parser.add_argument("--base-sha", required=True, help="Trusted immutable base commit SHA")
-    parser.add_argument("--head-sha", default="HEAD", help="Evaluated head commit SHA")
+    parser.add_argument("--head-sha", default="HEAD", help="Contributor head commit SHA")
+    parser.add_argument("--merge-sha", default=None, help="Evaluated merge commit SHA")
     parser.add_argument("--pr-number", type=int, default=None)
+    parser.add_argument("--run-id", type=int, default=None)
+    parser.add_argument("--run-attempt", type=int, default=None)
     parser.add_argument("--output-dir", type=Path, default=Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "audit-reports")
     parser.add_argument("--summary-file", type=Path, default=None)
     parser.add_argument("--skip-network", action="store_true")
@@ -502,7 +520,10 @@ def main(argv: list[str] | None = None) -> int:
         repo_root=args.repo_root,
         base_sha=args.base_sha,
         head_sha=args.head_sha,
+        evaluated_merge_sha=args.merge_sha,
         pr_number=args.pr_number,
+        run_id=args.run_id,
+        run_attempt=args.run_attempt,
         skip_network=args.skip_network,
     )
     md_text = render_markdown_report(report)

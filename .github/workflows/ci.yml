@@ -103,7 +103,10 @@ jobs:
           python3 scripts/pr_scientific_review.py \
             --base-sha "${{ github.event.pull_request.base.sha }}" \
             --head-sha "${{ github.event.pull_request.head.sha }}" \
+            --merge-sha "${{ github.sha }}" \
             --pr-number "${{ github.event.pull_request.number }}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
             --output-dir "$RUNNER_TEMP/scientific-review" \
             --summary-file "$GITHUB_STEP_SUMMARY"
           REVIEW_EXIT_CODE=$?

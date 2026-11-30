@@ -95,7 +95,7 @@ Implemented in `scripts/detect_metadata_drift.py` and `scripts/publish_drift_iss
 - Supports **Hugging Face** (`/api/datasets/{repo_id}`) and **Zenodo** (`/api/records/{id}`).
 - Uses deterministic rotating batches (`batch_size=15` nightly at `04:30 UTC`, `max_runtime=300s`, `concurrency=3`, host rate-limiting) persisted in `drift-state.json` on `monitoring-state` via 3-way conflict-reconciled pushes (`sync_drift_state_push`) that preserve `state.json` from `source-link-monitor.yml`.
 - Distinguishes `initial_observation` from `confirmed_change` and preserves unresolved findings across transient `temporarily_unavailable` / `rate_limited` / `inconclusive` probes.
-- **Global Budgets:** URL checks capped at `max_urls=50`, `max_total_requests=120`, `max_runtime=60s`; DOI checks capped at `max_dois=25`, `max_total_requests=75`, `max_runtime=45s`; combined CI audit + review artifacts strictly `<= 2 MiB` with 7-day retention; default pytest `<= 30s`.
+- **Global Budgets:** URL checks capped at `max_urls=50`, `max_total_requests=120`, `max_runtime=60s`; DOI checks capped at `max_dois=25`, `max_total_requests=75`, `max_runtime=45s`; combined CI audit + review artifacts strictly `<= 2 MiB` with 7-day retention; default pytest `<= 30s`. Note: socket connect/read timeouts (`8.0s`) are per-operation and streaming bodies are capped at `64 KiB` (not hard OS-level `SIGALRM` interrupts).
 
 ---
 
@@ -128,6 +128,13 @@ Implemented in `scripts/detect_metadata_drift.py` and `scripts/publish_drift_iss
 ## 11. Failure Handling & Post-Merge Verification
 
 - **Failure Handling:** Transient external errors (5xx, 429, DNS, Crossref outages) are classified as `inconclusive` and do not block PR merges. Comment publication failures are logged without altering CI blocking status.
-- **Post-Merge Verification Plan (after merging to `main`):**
-  1. Trigger a controlled `workflow_dispatch` on `Metadata Drift Monitor` (`batch_size=5`) and verify `drift-state.json` persistence on `monitoring-state` and creation/update of the rolling drift issue.
-  2. Open or update a test PR touching a dataset file to verify `pr-review-comment.yml` executes from `main`, validates the `CI` artifact, and posts/updates the sticky PR comment.
+- **Post-Merge Verification Commands (after merging to `main`):**
+  ```bash
+  # 1. Exercise nightly drift monitor and rolling issue creation/update on main
+  gh workflow run metadata-drift-monitor.yml --ref main -f batch_size=5 -f max_runtime=120
+  gh run list --workflow metadata-drift-monitor.yml -L 3
+  git fetch origin monitoring-state && git ls-tree --name-only origin/monitoring-state
+
+  # 2. Exercise changed-dataset CI review + trusted workflow_run sticky comment on a temporary test PR
+  gh run list --workflow "Scientific PR Review Comment Publisher" -L 3
+  ```

@@ -272,33 +272,64 @@ def compute_field_diff(
     }
 
 
+def _is_ancestor(repo_root: Path, ancestor: str, descendant: str) -> bool:
+    """Return True if ancestor commit is an ancestor of descendant commit."""
+    res = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", ancestor, descendant],
+        cwd=repo_root,
+        capture_output=True,
+    )
+    return res.returncode == 0
+
+
+def verify_evaluated_merge_commit(
+    repo_root: Path,
+    base_sha: str,
+    head_sha: str,
+    evaluated_merge_sha: str,
+) -> None:
+    """Verify that evaluated_merge_sha is a valid commit descending from both base_sha and head_sha."""
+    if not is_valid_commit(repo_root, evaluated_merge_sha):
+        raise GitHistoryError(f"Evaluated merge SHA '{evaluated_merge_sha}' is missing or invalid in Git history.")
+    if not _is_ancestor(repo_root, base_sha, evaluated_merge_sha):
+        raise GitHistoryError(
+            f"Evaluated merge SHA '{evaluated_merge_sha}' does not descend from base SHA '{base_sha}'."
+        )
+    if not _is_ancestor(repo_root, head_sha, evaluated_merge_sha):
+        raise GitHistoryError(
+            f"Evaluated merge SHA '{evaluated_merge_sha}' does not descend from head SHA '{head_sha}'."
+        )
+
+
 def resolve_merge_base(repo_root: Path, base_sha: str, head_sha: str) -> str:
     """Resolve immutable merge-base between base_sha and head_sha."""
-    if head_sha == "WORKTREE":
-        head_rev = "HEAD"
-    else:
-        head_rev = head_sha
+    head_rev = "HEAD" if head_sha == "WORKTREE" else head_sha
     res = subprocess.run(
         ["git", "merge-base", base_sha, head_rev],
         cwd=repo_root,
         capture_output=True,
         text=True,
     )
-    if res.returncode == 0 and res.stdout.strip():
-        return res.stdout.strip()
-    return base_sha
+    if res.returncode != 0 or not res.stdout.strip():
+        raise GitHistoryError(f"Could not resolve merge-base between '{base_sha}' and '{head_rev}'.")
+    return res.stdout.strip()
 
 
 def detect_pr_dataset_changes(
     repo_root: Path,
     base_sha: str,
     head_sha: str = "HEAD",
+    evaluated_merge_sha: str | None = None,
 ) -> dict[str, Any]:
     """Detect dataset record changes and field-level diffs between two immutable Git commits."""
     if not base_sha or not is_valid_commit(repo_root, base_sha):
         raise GitHistoryError(f"Base commit SHA '{base_sha}' is missing or invalid in local Git history.")
     if head_sha != "WORKTREE" and (not head_sha or not is_valid_commit(repo_root, head_sha)):
         raise GitHistoryError(f"Head commit SHA '{head_sha}' is missing or invalid in local Git history.")
+
+    resolved_merge = evaluated_merge_sha
+    if resolved_merge is not None and head_sha != "WORKTREE":
+        verify_evaluated_merge_commit(repo_root, base_sha, head_sha, resolved_merge)
 
     effective_base = resolve_merge_base(repo_root, base_sha, head_sha)
     diff_cmd = ["git", "diff", "--name-status", "-M", effective_base]
@@ -409,6 +440,7 @@ def detect_pr_dataset_changes(
         "base_sha": base_sha,
         "effective_base_sha": effective_base,
         "head_sha": head_sha,
+        "evaluated_merge_sha": resolved_merge or head_sha,
         "has_dataset_changes": bool(dataset_diffs),
         "counts": {
             "added": len(added),

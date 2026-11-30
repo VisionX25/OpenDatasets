@@ -23,15 +23,16 @@ def test_workflow_security_invariants() -> None:
     for text in (ci_text, pr_comment_text, drift_text):
         assert "pull_request_target" not in text
 
-    # ci.yml: combined budget & strict exit-code validation
+    # ci.yml: combined budget, merge-sha, & strict exit-code validation
     assert "Enforce combined audit artifact budget" in ci_text
     assert "COMBINED_BYTES=$((AUDIT_BYTES + REV_BYTES))" in ci_text
+    assert '--merge-sha "${{ github.sha }}"' in ci_text
     assert "grep -Eq '^[0-9]+$'" in ci_text
     assert 'if [ "$REV_OUTCOME" = "skipped" ]' in ci_text
 
-    # pr-review-comment.yml: workflow path verification & per-PR serialized concurrency
+    # pr-review-comment.yml: workflow path verification & fork-safe per-PR serialized concurrency
     assert "github.event.workflow_run.path == '.github/workflows/ci.yml'" in pr_comment_text
-    assert "pr-review-comment-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch }}" in pr_comment_text
+    assert "head_repository.id" in pr_comment_text
     assert "download-artifact" not in pr_comment_text  # Artifact validated before extraction in Python
 
     # metadata-drift-monitor.yml: default-branch guard & non-hidden artifact path

@@ -97,3 +97,59 @@ def test_review_does_not_block_on_skip_network_clean_addition(tmp_path: Path) ->
     assert report["blocking_findings"] == []
     assert report["overall_status"] == "passed"
     assert report["affected_dataset_ids"] == ["ds-two"]
+
+
+def test_evaluated_merge_catalog_detects_duplicate_added_on_main_after_branch(tmp_path: Path) -> None:
+    repo, ancestor_sha = _init_mini_repo(tmp_path)
+
+    # Feature branch adds feat-dup
+    _git(repo, "checkout", "-b", "feat/dup-test")
+    feat_rec = _make_valid_record("feat-dup", url="https://example.org/feat-dup")
+    feat_rec["name"] = "Abcdefghij Benchmark"
+    (repo / "data" / "datasets" / "feat-dup.json").write_text(json.dumps(feat_rec, indent=2) + "\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "feat adds feat-dup")
+    head_sha = _git(repo, "rev-parse", "HEAD")
+
+    # Main advances after feature branch creation, adding main-added (fuzzy duplicate of feat-dup)
+    _git(repo, "checkout", "master" if "master" in _git(repo, "branch") else "main")
+    main_rec = _make_valid_record("main-added", url="https://example.org/main-added")
+    main_rec["name"] = "Xbcdefghij Benchmark"
+    (repo / "data" / "datasets" / "main-added.json").write_text(json.dumps(main_rec, indent=2) + "\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "main adds main-added")
+    base_sha = _git(repo, "rev-parse", "HEAD")
+
+    # Simulate GitHub pull_request merge commit
+    _git(repo, "checkout", "-b", "pr-merge", base_sha)
+    _git(repo, "merge", "--no-ff", head_sha, "-m", "Merge PR into main")
+    merge_sha = _git(repo, "rev-parse", "HEAD")
+
+    report = run_scientific_premerge_review(
+        repo,
+        base_sha=base_sha,
+        head_sha=head_sha,
+        evaluated_merge_sha=merge_sha,
+        pr_number=77,
+        skip_network=True,
+    )
+    # Contribution diff must ONLY include feat-dup (not main-added!)
+    assert report["affected_dataset_ids"] == ["feat-dup"]
+    assert report["merge_base_sha"] == ancestor_sha
+    assert report["evaluated_merge_sha"] == merge_sha
+    # Duplicate screening against evaluated_merge_sha MUST detect feat-dup <-> main-added
+    assert report["duplicate_screening"]["matches_count"] >= 1
+    pair_ids = {m["pair_id"] for m in report["duplicate_screening"]["matches"]}
+    assert "feat-dup__main-added" in pair_ids
+
+    # Invalid merge SHA (not descending from base_sha) must fail conservatively
+    bad_report = run_scientific_premerge_review(
+        repo,
+        base_sha=base_sha,
+        head_sha=head_sha,
+        evaluated_merge_sha=head_sha,  # head_sha does not descend from advanced base_sha
+        pr_number=77,
+        skip_network=True,
+    )
+    assert bad_report["overall_status"] == "blocked"
+    assert any(f["category"] == "missing_git_history" for f in bad_report["blocking_findings"])

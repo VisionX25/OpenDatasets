@@ -24,12 +24,22 @@ from scripts.publish_pr_comment import (
 )
 
 
-def _base_report(head_sha: str = "abc123", pr_number: int | None = 10) -> dict:
+def _base_report(
+    head_sha: str = "abc123",
+    pr_number: int | None = 10,
+    base_sha: str = "base000",
+    evaluated_merge_sha: str = "merge123",
+    run_id: int | None = 123,
+    run_attempt: int | None = 1,
+) -> dict:
     return {
         "schema_version": "1.0",
         "pr_number": pr_number,
-        "base_sha": "base000",
+        "run_id": run_id,
+        "run_attempt": run_attempt,
+        "base_sha": base_sha,
         "head_sha": head_sha,
+        "evaluated_merge_sha": evaluated_merge_sha,
         "overall_status": "passed",
         "affected_dataset_ids": ["ds-one"],
         "validator_outcome": {"total_checked": 1, "fatal_errors": 0, "new_violations": 0, "baseline_violations": 0},
@@ -66,6 +76,7 @@ def test_escape_untrusted_text_and_trusted_template() -> None:
     assert STICKY_MARKER not in escaped
 
     rep = _base_report()
+    rep["overall_status"] = "needs_review"
     rep["review_findings"] = [{"category": "note", "dataset_id": "ds-1", "message": raw}]
     rendered = render_trusted_pr_comment(rep, pr_number=10)
     assert rendered.startswith(STICKY_MARKER)
@@ -156,9 +167,11 @@ def test_fork_pr_resolution_stale_recheck_and_bot_ownership(tmp_path: Path) -> N
             return 200, {
                 "artifacts": [
                     {
+                        "id": 9001,
                         "name": "scientific-review-123",
                         "size_in_bytes": len(report_zip),
                         "expired": False,
+                        "workflow_run": {"id": 123},
                         "archive_download_url": "https://api.github.com/dl/1",
                     }
                 ]
@@ -166,6 +179,7 @@ def test_fork_pr_resolution_stale_recheck_and_bot_ownership(tmp_path: Path) -> N
         if "/actions/runs/123" in url:
             return 200, {
                 "id": 123,
+                "run_attempt": 1,
                 "name": "CI",
                 "path": ".github/workflows/ci.yml",
                 "event": "pull_request",
@@ -175,9 +189,23 @@ def test_fork_pr_resolution_stale_recheck_and_bot_ownership(tmp_path: Path) -> N
                 "pull_requests": [],  # Empty on fork PR!
             }
         if "/pulls?state=open" in url:
-            return 200, [{"number": 10, "state": "open", "head": {"sha": "abc123"}}]
+            return 200, [
+                {
+                    "number": 10,
+                    "state": "open",
+                    "merge_commit_sha": "merge123",
+                    "head": {"sha": "abc123", "ref": "feat/fork", "repo": {"full_name": "fork/OpenDatasets"}},
+                    "base": {"sha": "base000", "ref": "main", "repo": {"full_name": "VisionX25/OpenDatasets"}},
+                }
+            ]
         if "/pulls/10" in url:
-            return 200, {"number": 10, "state": "open", "head": {"sha": "abc123"}}
+            return 200, {
+                "number": 10,
+                "state": "open",
+                "merge_commit_sha": "merge123",
+                "head": {"sha": "abc123", "ref": "feat/fork", "repo": {"full_name": "fork/OpenDatasets"}},
+                "base": {"sha": "base000", "ref": "main", "repo": {"full_name": "VisionX25/OpenDatasets"}},
+            }
         if "/issues/10/comments" in url and method == "GET":
             return 200, [
                 # Forged marker from non-bot or other bot must be ignored!
@@ -216,7 +244,17 @@ def test_fork_pr_resolution_stale_recheck_and_bot_ownership(tmp_path: Path) -> N
     def api_race_stale(method, url, token, payload):
         if "/pulls/10" in url:
             pull_calls["n"] += 1
-            return 200, {"number": 10, "state": "open", "head": {"sha": "newhead" if pull_calls["n"] >= 1 else "abc123"}}
+            return 200, {
+                "number": 10,
+                "state": "open",
+                "merge_commit_sha": "merge123",
+                "head": {
+                    "sha": "newhead" if pull_calls["n"] >= 1 else "abc123",
+                    "ref": "feat/fork",
+                    "repo": {"full_name": "fork/OpenDatasets"},
+                },
+                "base": {"sha": "base000", "ref": "main", "repo": {"full_name": "VisionX25/OpenDatasets"}},
+            }
         return api_fork_ok(method, url, token, payload)
 
     with pytest.raises(StaleWorkflowRunError):
@@ -228,3 +266,80 @@ def test_fork_pr_resolution_stale_recheck_and_bot_ownership(tmp_path: Path) -> N
             api_fn=api_race_stale,
             download_fn=lambda u, t, m: report_zip,
         )
+
+
+def test_download_strips_auth_on_cross_origin_redirect_and_rejects_evil_host() -> None:
+    import socket
+    from unittest.mock import patch
+
+    from scripts.publish_pr_comment import _default_download_bytes
+
+    seen_headers: list[tuple[str, str | None]] = []
+
+    class _Resp:
+        def __init__(self, status: int, body: bytes = b"", headers: dict | None = None):
+            self.status = status
+            self._buf = io.BytesIO(body)
+            self.headers = headers or {}
+
+        def getcode(self) -> int:
+            return self.status
+
+        def read(self, n: int = -1) -> bytes:
+            return self._buf.read(n)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+    class _Opener:
+        def __init__(self, target_redirect: str):
+            self.target_redirect = target_redirect
+
+        def open(self, req, timeout=20):
+            seen_headers.append((req.full_url, req.get_header("Authorization")))
+            if "api.github.com" in req.full_url:
+                return _Resp(302, headers={"Location": self.target_redirect})
+            return _Resp(200, b"ZIPDATA")
+
+    with patch("socket.getaddrinfo", return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]):
+        data = _default_download_bytes(
+            "https://api.github.com/repos/VisionX25/OpenDatasets/actions/artifacts/1/zip",
+            token="secret-gh-token",
+            opener=_Opener("https://objects.githubusercontent.com/signed?sig=abc"),
+        )
+    assert data == b"ZIPDATA"
+    assert seen_headers[0][1] == "Bearer secret-gh-token"
+    assert seen_headers[1][1] is None  # Authorization MUST NOT be sent to storage redirect!
+
+    # Reject redirect to untrusted domain
+    with patch("socket.getaddrinfo", return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]):
+        with pytest.raises(ArtifactSecurityError, match="Unexpected redirect host"):
+            _default_download_bytes(
+                "https://api.github.com/repos/VisionX25/OpenDatasets/actions/artifacts/1/zip",
+                token="secret-gh-token",
+                opener=_Opener("https://evil.example.com/steal"),
+            )
+
+
+def test_contradictory_report_and_stale_base_and_older_run_rejected() -> None:
+    from scripts.publish_pr_comment import validate_report_schema
+
+    bad_status = _base_report()
+    bad_status["blocking_findings"] = [{"category": "unsafe_url", "message": "bad"}]
+    bad_status["overall_status"] = "passed"
+    with pytest.raises(ArtifactSecurityError, match="Contradictory report"):
+        validate_report_schema(bad_status, trusted_pr_number=10, trusted_head_sha="abc123", trusted_base_sha="base000")
+
+    # Mismatched trusted_base_sha rejected
+    with pytest.raises(ArtifactSecurityError, match="base_sha"):
+        validate_report_schema(_base_report(base_sha="oldbase"), trusted_pr_number=10, trusted_head_sha="abc123", trusted_base_sha="newbase")
+
+    # Older run_id cannot overwrite newer run_id persisted in sticky comment meta
+    from scripts.publish_pr_comment import _check_existing_comment_freshness
+
+    newer_body = f'{STICKY_MARKER}\n<!-- opendatasets-review-meta:{{"run_id":200,"run_attempt":1}} -->\n'
+    with pytest.raises(StaleWorkflowRunError, match="newer run 200"):
+        _check_existing_comment_freshness(newer_body, run_id=199, run_attempt=1)
