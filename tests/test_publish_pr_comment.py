@@ -345,3 +345,195 @@ def test_contradictory_report_and_stale_base_and_older_run_rejected() -> None:
     newer_body = f'{STICKY_MARKER}\n<!-- opendatasets-review-meta:{{"run_id":200,"run_attempt":1}} -->\n'
     with pytest.raises(StaleWorkflowRunError, match="newer run 200"):
         _check_existing_comment_freshness(newer_body, run_id=199, run_attempt=1)
+
+
+def _measure_json_depth(obj: object, depth: int = 0) -> int:
+    if isinstance(obj, dict):
+        return max([depth] + [_measure_json_depth(v, depth + 1) for v in obj.values()])
+    if isinstance(obj, list):
+        return max([depth] + [_measure_json_depth(v, depth + 1) for v in obj])
+    return depth
+
+
+def test_producer_consumer_integration_with_nested_reports_and_depth_boundary(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    from scripts.pr_scientific_review import REPO_ROOT, run_scientific_premerge_review
+    from scripts.publish_pr_comment import MAX_JSON_DEPTH, validate_report_schema
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Tester"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "tester@example.org"], cwd=repo, check=True)
+    (repo / "schemas").mkdir()
+    shutil.copy(REPO_ROOT / "schemas" / "dataset.v1.schema.json", repo / "schemas" / "dataset.v1.schema.json")
+    (repo / "data" / "datasets").mkdir(parents=True)
+    (repo / "data" / "legacy-baseline.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0",
+                "generated_at_commit": "0" * 40,
+                "total_violations": 0,
+                "violation_counts_by_rule": {},
+                "violations": [],
+            }
+        )
+        + "\n"
+    )
+
+    base_ds = {
+        "schema_version": "1.0.0",
+        "id": "ds-alpha",
+        "slug": "ds-alpha",
+        "name": "Alpha Benchmark",
+        "description": "Initial description for the Alpha benchmark dataset.",
+        "homepage_url": "https://example.org/alpha",
+        "publisher": {"name": "Lab", "type": "academic"},
+        "modalities": ["nlp"],
+        "tasks": ["text-classification"],
+        "tags": ["nlp"],
+        "languages": ["en"],
+        "license": {"status": "verified_open", "name": "MIT", "spdx_id": "MIT", "commercial_use": "allowed"},
+        "sample_count": {
+            "total": 100,
+            "splits": {"train": 80, "test": 20},
+            "unit": "examples",
+            "status": "verified",
+            "breakdown": [{"label": "tokens", "value": 5000, "unit": "tokens"}],
+        },
+        "source_references": [{"title": "Home", "url": "https://example.org/alpha", "type": "official_website"}],
+        "verification": {"status": "verified"},
+    }
+    (repo / "data" / "datasets" / "ds-alpha.json").write_text(json.dumps(base_ds, indent=2) + "\n")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "base"], cwd=repo, check=True, capture_output=True)
+    base_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+
+    # Scenario 1: Modify ds-alpha (description, nested sample_count.breakdown, source_references) + add duplicate (review finding)
+    mod_ds = json.loads(json.dumps(base_ds))
+    mod_ds["description"] = "Updated scientific description for Alpha benchmark dataset."
+    mod_ds["sample_count"]["breakdown"].append({"label": "documents", "value": 100, "unit": "docs"})
+    mod_ds["source_references"].append({"title": "Docs", "url": "https://example.org/alpha/docs", "type": "documentation"})
+    (repo / "data" / "datasets" / "ds-alpha.json").write_text(json.dumps(mod_ds, indent=2) + "\n")
+
+    dup_ds = json.loads(json.dumps(base_ds))
+    dup_ds["id"] = "ds-alpha-twin"
+    dup_ds["slug"] = "ds-alpha-twin"
+    dup_ds["name"] = "Alpha Benchmark Twin"
+    (repo / "data" / "datasets" / "ds-alpha-twin.json").write_text(json.dumps(dup_ds, indent=2) + "\n")
+
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "modify and add"], cwd=repo, check=True, capture_output=True)
+    head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+
+    rep = run_scientific_premerge_review(
+        repo,
+        base_sha=base_sha,
+        head_sha=head_sha,
+        evaluated_merge_sha=head_sha,
+        pr_number=55,
+        run_id=777,
+        run_attempt=1,
+        skip_network=True,
+    )
+    depth = _measure_json_depth(rep)
+    assert 8 <= depth <= MAX_JSON_DEPTH
+    assert rep["overall_status"] == "needs_review"
+
+    # Pass real producer output through real consumer ZIP + schema + renderer
+    art_zip = _make_zip([("pr-scientific-review.json", json.dumps(rep).encode("utf-8"), None)])
+    posted_bodies: list[str] = []
+
+    def api_real_flow(method, url, token, payload):
+        if url.endswith("/repos/VisionX25/OpenDatasets"):
+            return 200, {"id": 42, "full_name": "VisionX25/OpenDatasets"}
+        if "/actions/runs/777/artifacts" in url:
+            return 200, {
+                "artifacts": [
+                    {
+                        "id": 1,
+                        "name": "scientific-review-777",
+                        "size_in_bytes": len(art_zip),
+                        "expired": False,
+                        "workflow_run": {"id": 777},
+                        "archive_download_url": "https://api.github.com/dl/1",
+                    }
+                ]
+            }
+        if "/actions/runs/777" in url:
+            return 200, {
+                "id": 777,
+                "run_attempt": 1,
+                "name": "CI",
+                "path": ".github/workflows/ci.yml",
+                "event": "pull_request",
+                "status": "completed",
+                "head_sha": head_sha,
+                "repository": {"id": 42, "full_name": "VisionX25/OpenDatasets"},
+                "pull_requests": [{"number": 55}],
+            }
+        if "/pulls/55" in url:
+            return 200, {
+                "number": 55,
+                "state": "open",
+                "merge_commit_sha": head_sha,
+                "head": {"sha": head_sha, "ref": "feat/x", "repo": {"full_name": "VisionX25/OpenDatasets"}},
+                "base": {"sha": base_sha, "ref": "main", "repo": {"full_name": "VisionX25/OpenDatasets"}},
+            }
+        if "/issues/55/comments" in url and method == "GET":
+            return 200, []
+        if "/issues/55/comments" in url and method == "POST":
+            posted_bodies.append(payload["body"])
+            return 201, {"id": 888}
+        return 404, {}
+
+    pub_res = publish_sticky_pr_comment(
+        "VisionX25/OpenDatasets",
+        777,
+        "tok",
+        expected_repo_id=42,
+        api_fn=api_real_flow,
+        download_fn=lambda u, t, m: art_zip,
+    )
+    assert pub_res["action"] == "created"
+    assert STICKY_MARKER in posted_bodies[0]
+    assert "REVIEW REQUIRED" in posted_bodies[0]
+    assert "not** independent human scientific certification" in posted_bodies[0]
+
+    # Scenario 2: Blocking report (unsafe SSRF URL) also accepted & rendered as BLOCKED
+    bad_ds = json.loads(json.dumps(base_ds))
+    bad_ds["id"] = "ds-unsafe"
+    bad_ds["slug"] = "ds-unsafe"
+    bad_ds["homepage_url"] = "http://169.254.169.254/latest/meta-data/"
+    (repo / "data" / "datasets" / "ds-unsafe.json").write_text(json.dumps(bad_ds, indent=2) + "\n")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-m", "add unsafe"], cwd=repo, check=True, capture_output=True)
+    head2 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+
+    rep_blk = run_scientific_premerge_review(
+        repo, base_sha=base_sha, head_sha=head2, evaluated_merge_sha=head2, pr_number=55, run_id=778, run_attempt=1
+    )
+    assert rep_blk["overall_status"] == "blocked"
+    validated_blk = validate_report_schema(
+        rep_blk, trusted_pr_number=55, trusted_head_sha=head2, trusted_base_sha=base_sha, trusted_merge_sha=head2
+    )
+    assert "BLOCKED" in render_trusted_pr_comment(validated_blk, pr_number=55)
+
+    # Depth boundary test: exact MAX_JSON_DEPTH passes, MAX_JSON_DEPTH + 1 fails
+    def _wrap_depth(val, levels):
+        for _ in range(levels):
+            val = {"nested": val}
+        return val
+
+    ok_depth_rep = _base_report()
+    ok_depth_rep["resource_usage"] = _wrap_depth(1, MAX_JSON_DEPTH - 1)
+    assert _measure_json_depth(ok_depth_rep) == MAX_JSON_DEPTH
+    validate_report_schema(ok_depth_rep, trusted_pr_number=10, trusted_head_sha="abc123", trusted_base_sha="base000")
+
+    too_deep_rep = _base_report()
+    too_deep_rep["resource_usage"] = _wrap_depth(1, MAX_JSON_DEPTH)
+    assert _measure_json_depth(too_deep_rep) == MAX_JSON_DEPTH + 1
+    with pytest.raises(ArtifactSecurityError, match="maximum nesting depth"):
+        validate_report_schema(too_deep_rep, trusted_pr_number=10, trusted_head_sha="abc123", trusted_base_sha="base000")
