@@ -108,8 +108,8 @@ def test_simulation_on_isolated_temp_catalog() -> None:
     assert sim["total_datasets_simulated"] == 875
     assert sim["fatal_errors_count"] == 0
     assert sim["new_violations_count"] == 0
-    assert sim["resolved_violations_count"] == 134
-    assert sim["remaining_violations_count"] == 30
+    assert sim["resolved_violations_count"] == 51
+    assert sim["remaining_violations_count"] == 113
 
 
 def test_contradiction_detection_and_rejection() -> None:
@@ -198,7 +198,7 @@ def test_cli_main_dry_run_reports(tmp_path: Path) -> None:
         data = json.load(f)
     assert data["metadata"]["dataset_count"] == 875
     assert data["simulation_results"]["simulation_status"] == "success"
-    assert data["simulation_results"]["resolved_violations_count"] == 134
+    assert data["simulation_results"]["resolved_violations_count"] == 51
 
 
 def test_generate_evidence_manifest(tmp_path: Path) -> None:
@@ -215,11 +215,11 @@ def test_generate_evidence_manifest(tmp_path: Path) -> None:
     with open(out_manifest, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
-    assert manifest["summary"]["total_corrections"] == 134
-    assert manifest["summary"]["retained_manual_review"] == 30
+    assert manifest["summary"]["total_corrections"] == 51
+    assert manifest["summary"]["retained_manual_review"] == 113
     assert manifest["summary"]["split_discrepancy_records_audited"] == 29
-    assert len(manifest["corrections"]) == 134
-    assert len(manifest["retained_exceptions"]) == 30
+    assert len(manifest["corrections"]) == 51
+    assert len(manifest["retained_exceptions"]) == 113
 
     sample = manifest["corrections"][0]
     for key in (
