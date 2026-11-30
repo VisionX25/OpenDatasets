@@ -15,8 +15,8 @@ Phase 5 introduces two complementary, security-isolated automation pipelines:
    - **Trusted Comment Publication (`pr-review-comment.yml`)**: Runs on `workflow_run` (`workflows: ["CI"]`, `types: [completed]`) using **only trusted default-branch (`main`) code**. Downloads the untrusted audit artifact, validates workflow run identity, repository identity, PR association, and head SHA via the GitHub API, prevents stale runs from overwriting newer reviews, sanitizes Markdown, and updates a single sticky PR comment.
 
 2. **Scheduled Metadata Drift Monitor (`metadata-drift-monitor.yml`)**:
-   - **Unprivileged Detection (`detect-drift`)**: Runs weekly (`cron: '0 4 * * 3'`) or via `workflow_dispatch` with `contents: read`. Pulls persistent rotation state (`drift-state.json`) from the `monitoring-state` branch, inspects a bounded rotating batch of Hugging Face and Zenodo provider targets, and uploads bounded reports (`<= 2 MiB`, 7-day retention).
-   - **State Persistence & Rolling Issue (`persist-and-report`)**: Persists `drift-state.json` to `monitoring-state` and updates a single rolling GitHub issue identified by `<!-- opendatasets-metadata-drift-rolling-issue -->`. Authoritative dataset files are **never** modified automatically.
+   - **Unprivileged Detection (`detect-drift`)**: Runs nightly (`cron: '30 4 * * *'`) or via `workflow_dispatch` with `contents: read`. Pulls persistent rotation state (`drift-state.json`) from the `monitoring-state` branch, inspects a bounded rotating batch (`batch_size=15` across 70 catalog targets, completing full rotation every 5 nights), and uploads non-hidden reports (`<= 2 MiB`, 7-day retention).
+   - **State Persistence & Rolling Issue (`persist-and-report`)**: Protected by an explicit default-branch guard (`github.ref == refs/heads/main`). Validates downloaded JSON artifacts as untrusted data, reconciles `drift-state.json` onto `monitoring-state` without force-pushing or overwriting `state.json`, and updates a single rolling GitHub issue identified by `<!-- opendatasets-metadata-drift-rolling-issue -->`. Authoritative dataset files are **never** modified automatically.
 
 ---
 
@@ -82,11 +82,10 @@ Implemented in `scripts/pr_duplicate_screener.py`:
 
 Implemented in `scripts/publish_pr_comment.py` and `.github/workflows/pr-review-comment.yml`:
 - PR evaluation runs unprivileged (`contents: read`, no `pull_request_target`, no secret exposure).
-- Comment publication runs in a separate `workflow_run` job checking out **only** `main`.
-- Downloaded artifacts are treated as untrusted: validated for size (`<= 2 MiB`), symlinks, valid JSON schema, matching `head_sha`, and matching `pr_number` resolved directly from GitHub's `/actions/runs/{id}` API.
-- **Stale Run Protection:** Compares `workflow_run.head_sha` against the current PR `head.sha`; stale runs skip comment updates rather than overwriting newer reviews.
-- **Markdown Sanitization:** Strips dangerous HTML tags, neutralizes `@mentions` with a zero-width space, and bounds comment length (`<= 60,000` chars).
-- Updates one deterministic sticky comment marked by `<!-- opendatasets-scientific-premerge-review -->`.
+- Comment publication runs in a separate `workflow_run` job checking out **only** `main`, serialized per PR (`cancel-in-progress: false`), verifying workflow `path` (`.github/workflows/ci.yml`), workflow `name`, repository `id` and `full_name`, `event == 'pull_request'`, `status == 'completed'`, and fork-safe PR association.
+- **Pre-Extraction Archive Validation:** Inspects artifact metadata via GitHub API before downloading, enforces `<= 2 MiB` compressed and uncompressed limits, rejects unexpected files, path traversal, symlinks, duplicate entries, and decompression bombs.
+- **Trusted Template Rendering:** Untrusted Markdown from the artifact is **never** published directly. Instead, `pr-scientific-review.json` is validated against a strict bounded schema and rendered using a trusted default-branch template with escaped fields, neutralized `@mentions`/HTML/links/images/headings, and an explicit disclaimer that automated findings are not independent scientific certification.
+- **Stale Run & Race Protection:** Verifies `pr.state == 'open'` and `workflow_run.head_sha == pr.head.sha` both at start and immediately before `PATCH`/`POST` comment mutation, updating only the `github-actions[bot]`-owned sticky comment (`<!-- opendatasets-scientific-premerge-review -->`).
 
 ---
 
@@ -94,9 +93,9 @@ Implemented in `scripts/publish_pr_comment.py` and `.github/workflows/pr-review-
 
 Implemented in `scripts/detect_metadata_drift.py` and `scripts/publish_drift_issue.py`:
 - Supports **Hugging Face** (`/api/datasets/{repo_id}`) and **Zenodo** (`/api/records/{id}`).
-- Uses deterministic rotating batches (`batch_size=25`, `max_runtime=300s`, `concurrency=3`, host rate-limiting) persisted in `drift-state.json` on `monitoring-state`.
-- Coordinates with `source-link-monitor.yml` (runs Wednesday 04:00 UTC vs Sunday 03:00 UTC) without duplicating link-monitoring state (`state.json`).
-- **Limits:** Default pytest remains `<= 30s` (mocked network); audit artifacts strictly `<= 2 MiB` with 7-day retention; zero paid services or private credentials.
+- Uses deterministic rotating batches (`batch_size=15` nightly at `04:30 UTC`, `max_runtime=300s`, `concurrency=3`, host rate-limiting) persisted in `drift-state.json` on `monitoring-state` via 3-way conflict-reconciled pushes (`sync_drift_state_push`) that preserve `state.json` from `source-link-monitor.yml`.
+- Distinguishes `initial_observation` from `confirmed_change` and preserves unresolved findings across transient `temporarily_unavailable` / `rate_limited` / `inconclusive` probes.
+- **Global Budgets:** URL checks capped at `max_urls=50`, `max_total_requests=120`, `max_runtime=60s`; DOI checks capped at `max_dois=25`, `max_total_requests=75`, `max_runtime=45s`; combined CI audit + review artifacts strictly `<= 2 MiB` with 7-day retention; default pytest `<= 30s`.
 
 ---
 

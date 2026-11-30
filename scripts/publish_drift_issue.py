@@ -27,8 +27,13 @@ from scripts.detect_metadata_drift import (  # noqa: E402
     DRIFT_NO_CHANGE,
     DRIFT_RATE_LIMITED,
     DRIFT_TEMP_UNAVAILABLE,
+    validate_drift_artifacts,
 )
-from scripts.publish_pr_comment import _default_github_api, sanitize_untrusted_markdown  # noqa: E402
+from scripts.publish_pr_comment import (  # noqa: E402
+    EXPECTED_BOT_LOGIN,
+    _default_github_api,
+    escape_untrusted_text,
+)
 
 DRIFT_ISSUE_MARKER = "<!-- opendatasets-metadata-drift-rolling-issue -->"
 DRIFT_ISSUE_TITLE = "Automated Metadata Drift Monitor (Rolling Report)"
@@ -37,11 +42,8 @@ MAX_ISSUE_CHARS = 60000
 
 
 def _sanitize_text(val: Any) -> str:
-    """Strip mentions and dangerous HTML from external provider metadata."""
-    cleaned = sanitize_untrusted_markdown(str(val or ""), max_chars=500)
-    # Remove the PR comment sticky marker if sanitize_untrusted_markdown added it
-    cleaned = cleaned.replace("<!-- opendatasets-scientific-premerge-review -->", "").strip()
-    return cleaned.replace("\n", " ")
+    """Escape mentions, HTML, and Markdown injection from external provider metadata."""
+    return escape_untrusted_text(val, max_len=240).replace(DRIFT_ISSUE_MARKER, "")
 
 
 def build_rolling_issue_body(
@@ -131,22 +133,28 @@ def publish_rolling_drift_issue(
     report: dict[str, Any],
     state: dict[str, Any],
     token: str,
+    expected_bot_login: str = EXPECTED_BOT_LOGIN,
     api_fn: Callable[[str, str, str, dict[str, Any] | None], tuple[int, Any]] = _default_github_api,
 ) -> dict[str, Any]:
-    """Discover existing rolling drift issue by marker and update it, or create if absent."""
+    """Discover existing bot-owned rolling drift issue by marker (paginated) and update it."""
     api_base = f"https://api.github.com/repos/{repo}"
     body = build_rolling_issue_body(report, state)
 
-    status, issues = api_fn("GET", f"{api_base}/issues?state=open&per_page=100", token, None)
-    if status != 200 or not isinstance(issues, list):
-        raise RuntimeError(f"Failed to list open issues in {repo} (HTTP {status}).")
-
     existing_issue_number: int | None = None
-    for iss in issues:
-        if isinstance(iss, dict) and "pull_request" not in iss:
-            if DRIFT_ISSUE_MARKER in str(iss.get("body") or ""):
-                existing_issue_number = int(iss["number"])
-                break
+    for page in range(1, 21):
+        status, issues = api_fn("GET", f"{api_base}/issues?state=open&per_page=100&page={page}", token, None)
+        if status != 200 or not isinstance(issues, list):
+            raise RuntimeError(f"Failed to list open issues in {repo} (HTTP {status}).")
+
+        for iss in issues:
+            if isinstance(iss, dict) and "pull_request" not in iss:
+                if DRIFT_ISSUE_MARKER in str(iss.get("body") or ""):
+                    user_login = str((iss.get("user") or {}).get("login") or "")
+                    if user_login == expected_bot_login:
+                        existing_issue_number = int(iss["number"])
+                        break
+        if existing_issue_number is not None or len(issues) < 100:
+            break
 
     if existing_issue_number is not None:
         u_status, _ = api_fn(
@@ -185,8 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         print("[ERROR] GITHUB_TOKEN is required to update rolling drift issue.", file=sys.stderr)
         return 1
 
-    report = json.loads(args.report_json.read_text(encoding="utf-8"))
-    state = json.loads(args.state_json.read_text(encoding="utf-8"))
+    state, report = validate_drift_artifacts(args.state_json, args.report_json)
     res = publish_rolling_drift_issue(repo=args.repo, report=report, state=state, token=token)
     print(f"[DRIFT ISSUE] {json.dumps(res)}")
     return 0

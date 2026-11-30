@@ -165,3 +165,24 @@ def test_transient_crossref_unavailable_and_rate_limit() -> None:
     with patch("socket.getaddrinfo", side_effect=_mock_dns):
         res_rl = verify_single_doi({"dataset_id": "x", "new_doi": "10.1234/abc"}, opener=opener_429)
     assert res_rl["outcome"] == DOI_RATE_LIMITED
+
+
+def test_malformed_doi_json_and_budget_exhaustion() -> None:
+    from scripts.pr_doi_validator import DOI_INCONCLUSIVE, verify_changed_dois
+
+    class _MalformedOpener:
+        def open(self, req, timeout=8.0):
+            resp = _FakeResp(200, {})
+            resp._buf = BytesIO(b"{not valid json")
+            return resp
+
+    with patch("socket.getaddrinfo", side_effect=_mock_dns):
+        res = verify_single_doi({"dataset_id": "x", "new_doi": "10.1234/abc"}, opener=_MalformedOpener())
+    assert res["outcome"] == DOI_INCONCLUSIVE
+
+    entries = [{"dataset_id": f"ds-{i}", "new_doi": f"10.1234/abc{i}"} for i in range(4)]
+    with patch("socket.getaddrinfo", side_effect=_mock_dns):
+        rep = verify_changed_dois(entries, opener=_MalformedOpener(), max_dois=2, max_total_requests=2)
+    assert rep["budget_exhausted"] is True
+    assert rep["deferred_count"] >= 2
+    assert rep["summary"].get(DOI_INCONCLUSIVE, 0) >= 2

@@ -14,7 +14,10 @@ import datetime
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -32,6 +35,7 @@ from scripts.monitor_source_links import HostRateLimiter  # noqa: E402
 from scripts.pr_url_validator import DEFAULT_USER_AGENT, validate_url_security  # noqa: E402
 from scripts.validation_helpers import normalize_doi, normalize_title  # noqa: E402
 
+DRIFT_INITIAL_OBSERVATION = "initial_observation"
 DRIFT_CONFIRMED_CHANGE = "confirmed_change"
 DRIFT_NEW_REVISION = "new_revision"
 DRIFT_NO_CHANGE = "no_change"
@@ -40,7 +44,7 @@ DRIFT_RATE_LIMITED = "rate_limited"
 DRIFT_UNSUPPORTED = "unsupported_metadata"
 DRIFT_INCONCLUSIVE = "inconclusive"
 
-DEFAULT_BATCH_SIZE = 25
+DEFAULT_BATCH_SIZE = 15
 DEFAULT_MAX_RUNTIME = 300.0
 DEFAULT_CONCURRENCY = 3
 DEFAULT_TIMEOUT = 8.0
@@ -311,6 +315,8 @@ def check_target_drift(
         outcome = DRIFT_CONFIRMED_CHANGE
     elif new_revision:
         outcome = DRIFT_NEW_REVISION
+    elif prev_snapshot is None:
+        outcome = DRIFT_INITIAL_OBSERVATION
     else:
         outcome = DRIFT_NO_CHANGE
 
@@ -386,7 +392,7 @@ def run_metadata_drift_scan(
         for t in batch
     ]
 
-    # Update persistent state
+    # Update persistent state (preserve prior unresolved findings on transient failures)
     new_records = dict(state.get("records", {}))
     summary: dict[str, int] = {}
     for res in ordered_results:
@@ -394,13 +400,26 @@ def run_metadata_drift_scan(
         summary[o] = summary.get(o, 0) + 1
         key_str = f"{res['dataset_id']}::{res['provider']}::{res['provider_id']}"
         prev_entry = new_records.get(key_str, {})
+        prev_outcome = prev_entry.get("last_outcome")
+        is_transient = o in (DRIFT_TEMP_UNAVAILABLE, DRIFT_RATE_LIMITED, DRIFT_INCONCLUSIVE)
+        effective_outcome = (
+            prev_outcome
+            if is_transient and prev_outcome in (DRIFT_CONFIRMED_CHANGE, DRIFT_NEW_REVISION)
+            else o
+        )
+        effective_changes = (
+            prev_entry.get("changes", [])
+            if is_transient and prev_outcome in (DRIFT_CONFIRMED_CHANGE, DRIFT_NEW_REVISION)
+            else res.get("changes", [])
+        )
         new_records[key_str] = {
             "dataset_id": res["dataset_id"],
             "provider": res["provider"],
             "provider_id": res["provider_id"],
             "last_checked_at": res.get("checked_at", now_iso),
-            "last_outcome": o,
-            "changes": res.get("changes", []),
+            "last_probe_outcome": o,
+            "last_outcome": effective_outcome,
+            "changes": effective_changes,
             "snapshot": res.get("remote_snapshot") or prev_entry.get("snapshot"),
         }
 
@@ -451,15 +470,218 @@ def render_drift_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+MAX_DRIFT_ARTIFACT_BYTES = 2 * 1024 * 1024
+
+
+def validate_drift_artifacts(state_path: Path, report_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate untrusted drift state and report JSON before privileged persistence/reporting."""
+    for p in (state_path, report_path):
+        if not p.is_file():
+            raise ValueError(f"Required drift artifact missing: {p}")
+        if p.is_symlink():
+            raise ValueError(f"Symlink rejected in drift artifacts: {p}")
+        if p.stat().st_size > MAX_DRIFT_ARTIFACT_BYTES:
+            raise ValueError(f"Drift artifact {p.name} exceeds {MAX_DRIFT_ARTIFACT_BYTES} bytes.")
+
+    state_data = json.loads(state_path.read_text(encoding="utf-8"))
+    report_data = json.loads(report_path.read_text(encoding="utf-8"))
+
+    if not isinstance(state_data, dict) or state_data.get("version") != "1.0" or not isinstance(
+        state_data.get("records"), dict
+    ):
+        raise ValueError("Invalid drift-state.json schema.")
+    if isinstance(state_data.get("cursor_index"), bool) or not isinstance(state_data.get("cursor_index"), int):
+        raise ValueError("Invalid cursor_index in drift-state.json.")
+
+    if not isinstance(report_data, dict) or report_data.get("schema_version") != "1.0" or not isinstance(
+        report_data.get("results"), list
+    ):
+        raise ValueError("Invalid metadata-drift-report.json schema.")
+
+    return state_data, report_data
+
+
+def merge_drift_states(remote_state: dict[str, Any], local_state: dict[str, Any]) -> dict[str, Any]:
+    """Reconcile remote and local drift states monotonically without losing history."""
+    remote_recs = remote_state.get("records") if isinstance(remote_state.get("records"), dict) else {}
+    local_recs = local_state.get("records") if isinstance(local_state.get("records"), dict) else {}
+    merged_recs: dict[str, Any] = dict(remote_recs)
+
+    for key, l_rec in local_recs.items():
+        if key not in merged_recs:
+            merged_recs[key] = l_rec
+            continue
+        r_rec = merged_recs[key]
+        l_ts = str(l_rec.get("last_checked_at") or "")
+        r_ts = str(r_rec.get("last_checked_at") or "")
+        if l_ts >= r_ts:
+            merged_recs[key] = l_rec
+
+    r_run = str(remote_state.get("last_run_at") or "")
+    l_run = str(local_state.get("last_run_at") or "")
+    use_local_cursor = l_run >= r_run
+
+    return {
+        "version": "1.0",
+        "last_run_at": l_run if use_local_cursor else r_run,
+        "cursor_index": int(local_state.get("cursor_index", 0) if use_local_cursor else remote_state.get("cursor_index", 0)),
+        "total_targets": int(local_state.get("total_targets") or remote_state.get("total_targets") or 0),
+        "records": merged_recs,
+    }
+
+
+def sync_drift_state_pull(state_branch: str, state_file: Path, repo_root: Path) -> bool:
+    """Safely pull drift-state.json from shared monitoring-state branch without modifying worktree."""
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    ls_res = subprocess.run(
+        ["git", "ls-remote", "--exit-code", "--heads", "origin", state_branch],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    if ls_res.returncode == 2:
+        return False  # Branch does not exist yet
+    if ls_res.returncode != 0:
+        raise RuntimeError(f"Failed to query remote branch '{state_branch}': {ls_res.stderr.strip()}")
+
+    subprocess.run(
+        ["git", "fetch", "origin", state_branch, "--depth=1"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    cat_res = subprocess.run(
+        ["git", "cat-file", "-e", f"origin/{state_branch}:drift-state.json"],
+        cwd=repo_root,
+        capture_output=True,
+    )
+    if cat_res.returncode != 0:
+        return False
+
+    show_res = subprocess.run(
+        ["git", "show", f"origin/{state_branch}:drift-state.json"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    parsed = json.loads(show_res.stdout)
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("records"), dict):
+        raise RuntimeError("Remote drift-state.json is malformed; refusing to overwrite or reset.")
+    state_file.write_text(show_res.stdout, encoding="utf-8")
+    return True
+
+
+def sync_drift_state_push(state_branch: str, state_file: Path, repo_root: Path, max_retries: int = 3) -> bool:
+    """Push drift-state.json to shared monitoring-state branch preserving unrelated files (never force-push)."""
+    if not state_file.is_file():
+        raise FileNotFoundError(f"State file does not exist: {state_file}")
+
+    local_state = json.loads(state_file.read_text(encoding="utf-8"))
+
+    for attempt in range(1, max_retries + 1):
+        with tempfile.TemporaryDirectory() as tmp_wt:
+            wt_path = Path(tmp_wt) / "wt"
+            ls_res = subprocess.run(
+                ["git", "ls-remote", "--exit-code", "--heads", "origin", state_branch],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+            )
+            branch_exists = ls_res.returncode == 0
+            if ls_res.returncode not in (0, 2):
+                raise RuntimeError(f"Failed to inspect remote branch '{state_branch}': {ls_res.stderr.strip()}")
+
+            if branch_exists:
+                subprocess.run(
+                    ["git", "fetch", "origin", state_branch, "--depth=1"],
+                    cwd=repo_root,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                subprocess.run(
+                    ["git", "worktree", "add", "--detach", str(wt_path), f"origin/{state_branch}"],
+                    cwd=repo_root,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+            else:
+                subprocess.run(
+                    ["git", "worktree", "add", "--orphan", "-b", state_branch, str(wt_path)],
+                    cwd=repo_root,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+
+            try:
+                target_file = wt_path / "drift-state.json"
+                merged = local_state
+                if target_file.is_file():
+                    remote_state = json.loads(target_file.read_text(encoding="utf-8"))
+                    merged = merge_drift_states(remote_state, local_state)
+
+                target_file.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                subprocess.run(["git", "add", "drift-state.json"], cwd=wt_path, capture_output=True, check=True)
+                diff_res = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt_path)
+                if diff_res.returncode == 0:
+                    return True
+
+                subprocess.run(
+                    ["git", "commit", "-m", "chore(drift): update metadata drift state [skip ci]"],
+                    cwd=wt_path,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                push_target = f"HEAD:refs/heads/{state_branch}" if branch_exists else f"{state_branch}:refs/heads/{state_branch}"
+                push_res = subprocess.run(
+                    ["git", "push", "origin", push_target],
+                    cwd=wt_path,
+                    capture_output=True,
+                    text=True,
+                )
+                if push_res.returncode == 0:
+                    return True
+                if attempt == max_retries:
+                    raise RuntimeError(
+                        f"Failed to push drift-state.json to '{state_branch}' after {max_retries} attempts: {push_res.stderr.strip()}"
+                    )
+            finally:
+                subprocess.run(["git", "worktree", "remove", "--force", str(wt_path)], cwd=repo_root, capture_output=True)
+                shutil.rmtree(wt_path, ignore_errors=True)
+
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Detect metadata drift for Hugging Face and Zenodo datasets")
     parser.add_argument("--datasets-dir", type=Path, default=REPO_ROOT / "data" / "datasets")
-    parser.add_argument("--state-file", type=Path, default=Path(".drift_state/drift-state.json"))
+    parser.add_argument("--state-file", type=Path, default=Path("drift-state.json"))
     parser.add_argument("--output-dir", type=Path, default=Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "drift-reports")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--max-runtime", type=float, default=DEFAULT_MAX_RUNTIME)
     parser.add_argument("--summary-file", type=Path, default=None)
+    parser.add_argument("--sync-branch-pull", action="store_true")
+    parser.add_argument("--sync-branch-push", action="store_true")
+    parser.add_argument("--state-branch", type=str, default="monitoring-state")
+    parser.add_argument("--validate-report", type=Path, default=None)
     args = parser.parse_args(argv)
+
+    if args.sync_branch_pull:
+        pulled = sync_drift_state_pull(args.state_branch, args.state_file, REPO_ROOT)
+        print(f"[METADATA DRIFT] sync_branch_pull={pulled}")
+        return 0
+
+    if args.sync_branch_push:
+        if args.validate_report is not None:
+            validate_drift_artifacts(args.state_file, args.validate_report)
+        ok = sync_drift_state_push(args.state_branch, args.state_file, REPO_ROOT)
+        print(f"[METADATA DRIFT] sync_branch_push={ok}")
+        return 0 if ok else 1
 
     report, updated_state = run_metadata_drift_scan(
         datasets_dir=args.datasets_dir,

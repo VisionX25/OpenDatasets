@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -34,6 +35,31 @@ def load_catalog_records(datasets_dir: Path) -> list[dict[str, Any]]:
     for path in sorted(datasets_dir.glob("*.json")):
         with open(path, encoding="utf-8") as fp:
             records.append(json.load(fp))
+    return records
+
+
+def load_catalog_records_from_git(repo_root: Path, rev: str) -> list[dict[str, Any]]:
+    """Load all dataset JSON records directly from an immutable Git revision."""
+    ls_res = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", rev, "--", "data/datasets/"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    records: list[dict[str, Any]] = []
+    for rel_path in sorted(ls_res.stdout.splitlines()):
+        rel_path = rel_path.strip()
+        if not rel_path.endswith(".json"):
+            continue
+        show_res = subprocess.run(
+            ["git", "show", f"{rev}:{rel_path}"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        records.append(json.loads(show_res.stdout))
     return records
 
 

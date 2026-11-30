@@ -136,3 +136,29 @@ def test_missing_git_history_raises(temp_git_repo: tuple[Path, str]) -> None:
     repo, _ = temp_git_repo
     with pytest.raises(GitHistoryError):
         detect_pr_dataset_changes(repo, "deadbeef" * 5, "HEAD")
+
+
+def test_main_advances_after_feature_branch_created(temp_git_repo: tuple[Path, str]) -> None:
+    repo, ancestor_sha = temp_git_repo
+    ds_dir = repo / "data" / "datasets"
+
+    # Create feature branch from ancestor and modify ds-alpha
+    _git(repo, "checkout", "-b", "feat/branch")
+    alpha = _make_record("ds-alpha", "Alpha Feature Update")
+    (ds_dir / "ds-alpha.json").write_text(json.dumps(alpha, indent=2) + "\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "feat change")
+    head_sha = _git(repo, "rev-parse", "HEAD")
+
+    # Advance main independently by modifying ds-beta
+    _git(repo, "checkout", "master" if "master" in _git(repo, "branch") else "main")
+    beta = _make_record("ds-beta", "Beta Main Update")
+    (ds_dir / "ds-beta.json").write_text(json.dumps(beta, indent=2) + "\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "main advance")
+    advanced_main_sha = _git(repo, "rev-parse", "HEAD")
+
+    # Diffing PR head against advanced main must ONLY report ds-alpha (using merge-base)
+    report = detect_pr_dataset_changes(repo, advanced_main_sha, head_sha)
+    assert report["effective_base_sha"] == ancestor_sha
+    assert report["affected_dataset_ids"] == ["ds-alpha"]

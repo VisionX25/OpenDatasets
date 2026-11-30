@@ -8,6 +8,7 @@ import ipaddress
 import json
 import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -41,10 +42,42 @@ OUTCOME_INCONCLUSIVE = "inconclusive"
 
 DEFAULT_TIMEOUT = 8.0
 DEFAULT_RETRIES = 1
+DEFAULT_RETRY_DELAY = 0.25
 DEFAULT_MAX_REDIRECTS = 5
 DEFAULT_MAX_RESPONSE_BYTES = 65536
 DEFAULT_CONCURRENCY = 4
+DEFAULT_MAX_URLS = 50
+DEFAULT_MAX_TOTAL_REQUESTS = 120
+DEFAULT_MAX_RUNTIME_SECONDS = 60.0
 DEFAULT_USER_AGENT = "OpenDatasets-PreMerge-Validator/1.0 (+https://github.com/VisionX25/OpenDatasets)"
+
+
+class NetworkBudget:
+    """Thread-safe global request and runtime budget tracker."""
+
+    def __init__(
+        self,
+        max_requests: int = DEFAULT_MAX_TOTAL_REQUESTS,
+        max_runtime_seconds: float = DEFAULT_MAX_RUNTIME_SECONDS,
+    ) -> None:
+        self.max_requests = max_requests
+        self.max_runtime_seconds = max_runtime_seconds
+        self._start = time.monotonic()
+        self._lock = threading.Lock()
+        self.requests_made = 0
+        self.exhausted_reason: str | None = None
+
+    def try_consume_request(self) -> tuple[bool, str]:
+        with self._lock:
+            elapsed = time.monotonic() - self._start
+            if elapsed > self.max_runtime_seconds:
+                self.exhausted_reason = f"Global runtime budget ({self.max_runtime_seconds}s) exceeded"
+                return False, self.exhausted_reason
+            if self.requests_made >= self.max_requests:
+                self.exhausted_reason = f"Global request budget ({self.max_requests}) exhausted"
+                return False, self.exhausted_reason
+            self.requests_made += 1
+            return True, ""
 
 INTERNAL_SUFFIXES = (".localhost", ".local", ".internal", ".corp", ".lan", ".home", ".arpa")
 
@@ -189,6 +222,8 @@ def validate_single_url(
     max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
     opener: urllib.request.OpenerDirector | None = None,
     rate_limiter: HostRateLimiter | None = None,
+    budget: NetworkBudget | None = None,
+    retry_delay: float = DEFAULT_RETRY_DELAY,
 ) -> dict[str, Any]:
     """Validate a single URL with SSRF protection, bounded redirects, HEAD->GET fallback, and retries."""
     start = time.monotonic()
@@ -210,6 +245,8 @@ def validate_single_url(
     last_result: dict[str, Any] | None = None
 
     while attempt <= retries:
+        if attempt > 0 and retry_delay > 0:
+            time.sleep(retry_delay)
         attempt += 1
         current_url = url
         redirect_chain: list[str] = []
@@ -218,6 +255,19 @@ def validate_single_url(
 
         try:
             for hop in range(max_redirects + 1):
+                if budget is not None:
+                    ok_budget, budget_reason = budget.try_consume_request()
+                    if not ok_budget:
+                        return {
+                            "url": url,
+                            "outcome": OUTCOME_INCONCLUSIVE,
+                            "status_code": None,
+                            "redirect_chain": redirect_chain,
+                            "final_url": current_url,
+                            "method_used": method_used,
+                            "elapsed_ms": int((time.monotonic() - start) * 1000),
+                            "error": budget_reason,
+                        }
                 if rate_limiter is not None:
                     host = (urllib.parse.urlparse(current_url).hostname or "").lower()
                     rate_limiter.acquire(host)
@@ -228,6 +278,19 @@ def validate_single_url(
 
                 # Fallback from HEAD to bounded GET if server rejects HEAD
                 if method_used == "HEAD" and status in (403, 405, 501):
+                    if budget is not None:
+                        ok_budget, budget_reason = budget.try_consume_request()
+                        if not ok_budget:
+                            return {
+                                "url": url,
+                                "outcome": OUTCOME_INCONCLUSIVE,
+                                "status_code": status,
+                                "redirect_chain": redirect_chain,
+                                "final_url": current_url,
+                                "method_used": method_used,
+                                "elapsed_ms": int((time.monotonic() - start) * 1000),
+                                "error": budget_reason,
+                            }
                     method_used = "GET"
                     status, location, _ = _perform_single_request(
                         safe_opener, current_url, "GET", timeout, max_response_bytes
@@ -336,8 +399,11 @@ def validate_changed_urls(
     max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
     concurrency: int = DEFAULT_CONCURRENCY,
     opener: urllib.request.OpenerDirector | None = None,
+    max_urls: int = DEFAULT_MAX_URLS,
+    max_total_requests: int = DEFAULT_MAX_TOTAL_REQUESTS,
+    max_runtime_seconds: float = DEFAULT_MAX_RUNTIME_SECONDS,
 ) -> dict[str, Any]:
-    """Deduplicate and validate changed dataset URLs with bounded concurrency."""
+    """Deduplicate and validate changed dataset URLs with bounded concurrency and global budgets."""
     dedup: dict[str, dict[str, Any]] = {}
     for entry in url_entries:
         u = str(entry.get("url") or "").strip()
@@ -350,13 +416,17 @@ def validate_changed_urls(
         if entry.get("field_path"):
             dedup[u]["field_paths"].add(entry["field_path"])
 
-    unique_urls = sorted(dedup.keys())
-    if not unique_urls:
-        return {"checked_count": 0, "results": [], "summary": {}}
+    all_unique_urls = sorted(dedup.keys())
+    if not all_unique_urls:
+        return {"checked_count": 0, "deferred_count": 0, "requests_made": 0, "budget_exhausted": False, "results": [], "summary": {}}
+
+    active_urls = all_unique_urls[:max_urls]
+    deferred_urls = all_unique_urls[max_urls:]
 
     rate_limiter = HostRateLimiter(delay_seconds=0.25)
     safe_opener = opener or build_safe_opener()
-    workers = max(1, min(concurrency, len(unique_urls)))
+    budget = NetworkBudget(max_requests=max_total_requests, max_runtime_seconds=max_runtime_seconds)
+    workers = max(1, min(concurrency, len(active_urls)))
     url_results: dict[str, dict[str, Any]] = {}
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
@@ -370,8 +440,9 @@ def validate_changed_urls(
                 max_response_bytes,
                 safe_opener,
                 rate_limiter,
+                budget,
             ): u
-            for u in unique_urls
+            for u in active_urls
         }
         for fut in as_completed(futures):
             u = futures[fut]
@@ -392,14 +463,35 @@ def validate_changed_urls(
             res["field_paths"] = sorted(dedup[u]["field_paths"])
             url_results[u] = res
 
-    ordered = [url_results[u] for u in unique_urls]
+    for u in deferred_urls:
+        url_results[u] = {
+            "url": u,
+            "outcome": OUTCOME_INCONCLUSIVE,
+            "status_code": None,
+            "redirect_chain": [],
+            "final_url": None,
+            "method_used": None,
+            "elapsed_ms": 0,
+            "error": f"URL deferred: exceeded max_urls budget ({max_urls})",
+            "dataset_ids": sorted(dedup[u]["dataset_ids"]),
+            "field_paths": sorted(dedup[u]["field_paths"]),
+        }
+
+    ordered = [url_results[u] for u in all_unique_urls]
     summary: dict[str, int] = {}
     for item in ordered:
         o = item["outcome"]
         summary[o] = summary.get(o, 0) + 1
 
+    deferred_count = len(deferred_urls) + sum(
+        1 for u in active_urls if "budget" in str(url_results[u].get("error") or "").lower()
+    )
+
     return {
         "checked_count": len(ordered),
+        "deferred_count": deferred_count,
+        "requests_made": budget.requests_made,
+        "budget_exhausted": bool(deferred_urls or budget.exhausted_reason),
         "summary": summary,
         "results": ordered,
     }

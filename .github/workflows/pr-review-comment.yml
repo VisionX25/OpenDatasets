@@ -12,13 +12,13 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: pr-review-comment-${{ github.event.workflow_run.head_branch }}-${{ github.event.workflow_run.id }}
+  group: pr-review-comment-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   publish-comment:
     name: Publish Sticky Scientific Review Comment
-    if: github.event.workflow_run.event == 'pull_request'
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/ci.yml'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,26 +33,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Download scientific review artifact
-        id: download-review
-        continue-on-error: true
-        uses: actions/download-artifact@cc203385981b70ca67e1cc392babf9cc229d5806 # v4.1.9
-        with:
-          name: scientific-review-${{ github.event.workflow_run.id }}
-          path: ${{ runner.temp }}/scientific-review-artifact
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
       - name: Verify artifact and publish sticky PR comment
-        if: steps.download-review.outcome == 'success'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -f "$RUNNER_TEMP/scientific-review-artifact/pr-scientific-review.json" ]; then
-            python3 scripts/publish_pr_comment.py \
-              --repo "${{ github.repository }}" \
-              --run-id "${{ github.event.workflow_run.id }}" \
-              --artifact-dir "$RUNNER_TEMP/scientific-review-artifact"
-          else
-            echo "No scientific review artifact found for run ${{ github.event.workflow_run.id }}; skipping comment."
-          fi
+          python3 scripts/publish_pr_comment.py \
+            --repo "${{ github.repository }}" \
+            --repo-id "${{ github.repository_id }}" \
+            --run-id "${{ github.event.workflow_run.id }}"

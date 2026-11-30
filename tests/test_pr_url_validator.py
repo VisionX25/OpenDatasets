@@ -173,3 +173,40 @@ def test_url_deduplication() -> None:
     assert report["checked_count"] == 1
     assert report["results"][0]["dataset_ids"] == ["ds-1", "ds-2"]
     assert len(opener.calls) == 1
+
+
+def test_socket_level_dns_rebinding_http_and_https_blocked() -> None:
+    from scripts.audit_source_links import SSRFSecurityError, create_safe_connection
+
+    # Simulate DNS rebinding: pre-check saw public IP, but at socket connect time DNS returns 127.0.0.1
+    with patch("socket.getaddrinfo", return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 443))]):
+        try:
+            create_safe_connection(("rebind.example.com", 443), timeout=2.0)
+            assert False, "Expected SSRFSecurityError"
+        except SSRFSecurityError:
+            pass
+
+    # Verify build_safe_opener blocks proxy env bypass and auto-redirects for both HTTP and HTTPS
+    from scripts.audit_source_links import build_safe_opener
+
+    opener = build_safe_opener()
+    handler_names = {type(h).__name__ for h in opener.handlers}
+    assert "NoRedirectHandler" in handler_names
+    assert not any(getattr(h, "proxies", None) for h in opener.handlers)
+    assert "SafeHTTPHandler" in handler_names
+    assert "SafeHTTPSHandler" in handler_names
+
+
+def test_global_url_network_budget_exhaustion() -> None:
+    opener = _FakeOpener(lambda req: _FakeResp(200))
+    entries = [
+        {"dataset_id": f"ds-{i}", "field_path": "homepage_url", "url": f"https://example.org/{i}"}
+        for i in range(5)
+    ]
+    with patch("socket.getaddrinfo", side_effect=_mock_public_dns):
+        report = validate_changed_urls(entries, opener=opener, max_urls=3, max_total_requests=2)
+    assert report["checked_count"] == 5
+    assert report["budget_exhausted"] is True
+    assert report["deferred_count"] >= 2
+    assert report["summary"].get(OUTCOME_INCONCLUSIVE, 0) >= 2
+    assert report["requests_made"] <= 2

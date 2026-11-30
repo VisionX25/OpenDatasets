@@ -272,6 +272,23 @@ def compute_field_diff(
     }
 
 
+def resolve_merge_base(repo_root: Path, base_sha: str, head_sha: str) -> str:
+    """Resolve immutable merge-base between base_sha and head_sha."""
+    if head_sha == "WORKTREE":
+        head_rev = "HEAD"
+    else:
+        head_rev = head_sha
+    res = subprocess.run(
+        ["git", "merge-base", base_sha, head_rev],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode == 0 and res.stdout.strip():
+        return res.stdout.strip()
+    return base_sha
+
+
 def detect_pr_dataset_changes(
     repo_root: Path,
     base_sha: str,
@@ -283,7 +300,8 @@ def detect_pr_dataset_changes(
     if head_sha != "WORKTREE" and (not head_sha or not is_valid_commit(repo_root, head_sha)):
         raise GitHistoryError(f"Head commit SHA '{head_sha}' is missing or invalid in local Git history.")
 
-    diff_cmd = ["git", "diff", "--name-status", "-M", base_sha]
+    effective_base = resolve_merge_base(repo_root, base_sha, head_sha)
+    diff_cmd = ["git", "diff", "--name-status", "-M", effective_base]
     if head_sha != "WORKTREE":
         diff_cmd.append(head_sha)
     diff_cmd.extend(["--", DATASETS_PREFIX])
@@ -311,7 +329,7 @@ def detect_pr_dataset_changes(
             if not (old_path.endswith(".json") or new_path.endswith(".json")):
                 continue
             renamed.append({"old_path": old_path, "new_path": new_path})
-            old_rec, old_raw = _git_show_json(repo_root, base_sha, old_path)
+            old_rec, old_raw = _git_show_json(repo_root, effective_base, old_path)
             new_rec, new_raw = _git_show_json(repo_root, head_sha, new_path)
             diff_info = compute_field_diff(old_rec, new_rec, old_raw, new_raw)
             cats = sorted(set(diff_info["categories"]) | {"sensitive_identity"})
@@ -353,7 +371,7 @@ def detect_pr_dataset_changes(
             all_changed_dois.extend(diff_info["changed_dois"])
         elif status == "M":
             modified.append(rel_path)
-            old_rec, old_raw = _git_show_json(repo_root, base_sha, rel_path)
+            old_rec, old_raw = _git_show_json(repo_root, effective_base, rel_path)
             new_rec, new_raw = _git_show_json(repo_root, head_sha, rel_path)
             diff_info = compute_field_diff(old_rec, new_rec, old_raw, new_raw)
             did = (new_rec or old_rec or {}).get("id") or Path(rel_path).stem
@@ -371,7 +389,7 @@ def detect_pr_dataset_changes(
             all_changed_dois.extend(diff_info["changed_dois"])
         elif status == "D":
             deleted.append(rel_path)
-            old_rec, old_raw = _git_show_json(repo_root, base_sha, rel_path)
+            old_rec, old_raw = _git_show_json(repo_root, effective_base, rel_path)
             diff_info = compute_field_diff(old_rec, None, old_raw, None)
             did = (old_rec or {}).get("id") or Path(rel_path).stem
             dataset_diffs.append(
@@ -389,6 +407,7 @@ def detect_pr_dataset_changes(
 
     return {
         "base_sha": base_sha,
+        "effective_base_sha": effective_base,
         "head_sha": head_sha,
         "has_dataset_changes": bool(dataset_diffs),
         "counts": {

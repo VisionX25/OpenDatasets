@@ -32,7 +32,11 @@ from scripts.pr_doi_validator import (  # noqa: E402
     DOI_RATE_LIMITED,
     verify_changed_dois,
 )
-from scripts.pr_duplicate_screener import load_catalog_records, screen_incremental_duplicates  # noqa: E402
+from scripts.pr_duplicate_screener import (  # noqa: E402
+    load_catalog_records,
+    load_catalog_records_from_git,
+    screen_incremental_duplicates,
+)
 from scripts.pr_url_validator import (  # noqa: E402
     OUTCOME_ACCESS_RESTRICTED,
     OUTCOME_AUTH_REQUIRED,
@@ -328,8 +332,13 @@ def run_scientific_premerge_review(
                     }
                 )
 
-    # 5. Incremental Semantic Duplicate Screening
-    catalog_records = load_catalog_records(ds_dir) if ds_dir.is_dir() else []
+    # 5. Incremental Semantic Duplicate Screening (from immutable head_sha when available)
+    if datasets_dir is None and head_sha != "WORKTREE" and not any(
+        f["category"] == "missing_git_history" for f in blocking_findings
+    ):
+        catalog_records = load_catalog_records_from_git(repo_root, head_sha)
+    else:
+        catalog_records = load_catalog_records(ds_dir) if ds_dir.is_dir() else []
     dup_report = screen_incremental_duplicates(catalog_records, affected_ids)
 
     for match in dup_report.get("matches", []):
@@ -395,8 +404,9 @@ def run_scientific_premerge_review(
         "inconclusive_findings": inconclusive_findings,
         "resource_usage": {
             "total_elapsed_ms": elapsed_ms,
-            "url_requests": url_report.get("checked_count", 0),
-            "doi_requests": doi_report.get("checked_count", 0),
+            "url_requests": url_report.get("requests_made", url_report.get("checked_count", 0)),
+            "doi_requests": doi_report.get("requests_made", doi_report.get("checked_count", 0)),
+            "duplicate_candidates_generated": dup_report.get("candidate_pairs_generated", 0),
             "duplicate_comparisons": dup_report.get("comparisons_evaluated", 0),
         },
         "external_service_limitations": external_limitations,

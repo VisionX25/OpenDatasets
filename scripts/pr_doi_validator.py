@@ -19,7 +19,11 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.audit_source_links import build_safe_opener  # noqa: E402
-from scripts.pr_url_validator import DEFAULT_USER_AGENT, validate_url_security  # noqa: E402
+from scripts.pr_url_validator import (  # noqa: E402
+    DEFAULT_USER_AGENT,
+    NetworkBudget,
+    validate_url_security,
+)
 from scripts.validation_helpers import normalize_doi, normalize_title  # noqa: E402
 
 DOI_VALID = "valid_doi"
@@ -34,6 +38,9 @@ DOI_INCONCLUSIVE = "inconclusive"
 DOI_SYNTAX_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 DEFAULT_TIMEOUT = 8.0
 DEFAULT_MAX_BYTES = 262144
+DEFAULT_MAX_DOIS = 25
+DEFAULT_MAX_DOI_REQUESTS = 75
+DEFAULT_MAX_DOI_RUNTIME = 45.0
 
 
 def is_valid_doi_syntax(doi: str) -> bool:
@@ -46,8 +53,14 @@ def _fetch_json_safe(
     url: str,
     opener: urllib.request.OpenerDirector,
     timeout: float = DEFAULT_TIMEOUT,
+    budget: NetworkBudget | None = None,
 ) -> tuple[int | None, dict[str, Any] | None, str | None]:
     """Perform a bounded, SSRF-safe GET request expecting JSON."""
+    if budget is not None:
+        ok_budget, budget_reason = budget.try_consume_request()
+        if not ok_budget:
+            return None, None, budget_reason
+
     sec_status, sec_reason = validate_url_security(url)
     if sec_status != "ok":
         return None, None, f"Security check blocked {url}: {sec_reason}"
@@ -66,8 +79,13 @@ def _fetch_json_safe(
             raw = resp.read(DEFAULT_MAX_BYTES + 1)
             if len(raw) > DEFAULT_MAX_BYTES:
                 return int(status), None, "API response exceeded maximum size"
-            data = json.loads(raw.decode("utf-8", errors="replace"))
-            return int(status), data if isinstance(data, dict) else None, None
+            try:
+                data = json.loads(raw.decode("utf-8", errors="replace"))
+            except json.JSONDecodeError as exc:
+                return int(status), None, f"Malformed JSON from DOI API: {exc}"
+            if not isinstance(data, dict):
+                return int(status), None, "Unexpected non-object JSON from DOI API"
+            return int(status), data, None
     except urllib.error.HTTPError as err:
         return int(err.code), None, f"HTTP {err.code}"
     except Exception as exc:
@@ -146,6 +164,7 @@ def verify_single_doi(
     doi_entry: dict[str, Any],
     opener: urllib.request.OpenerDirector | None = None,
     timeout: float = DEFAULT_TIMEOUT,
+    budget: NetworkBudget | None = None,
 ) -> dict[str, Any]:
     """Verify a single DOI via Handle API, Crossref, and DataCite."""
     raw_doi = str(doi_entry.get("new_doi") or doi_entry.get("doi") or "").strip()
@@ -175,7 +194,7 @@ def verify_single_doi(
 
     # 1. Check doi.org Handle API
     handle_url = f"https://doi.org/api/handles/{encoded_doi}"
-    h_status, h_json, h_err = _fetch_json_safe(handle_url, safe_opener, timeout)
+    h_status, h_json, h_err = _fetch_json_safe(handle_url, safe_opener, timeout, budget=budget)
     handle_exists = False
     if h_status == 200 and h_json and h_json.get("responseCode") == 1:
         handle_exists = True
@@ -184,10 +203,14 @@ def verify_single_doi(
         base_result["outcome"] = DOI_RATE_LIMITED
         base_result["notes"].append("doi.org Handle API returned HTTP 429 rate limit.")
         return base_result
+    elif h_err and "budget" in h_err.lower():
+        base_result["outcome"] = DOI_INCONCLUSIVE
+        base_result["notes"].append(h_err)
+        return base_result
 
     # 2. Query Crossref Works API
     cr_url = f"https://api.crossref.org/works/{encoded_doi}"
-    cr_status, cr_json, cr_err = _fetch_json_safe(cr_url, safe_opener, timeout)
+    cr_status, cr_json, cr_err = _fetch_json_safe(cr_url, safe_opener, timeout, budget=budget)
     if cr_status == 429:
         base_result["outcome"] = DOI_RATE_LIMITED
         base_result["notes"].append("Crossref API returned HTTP 429 rate limit.")
@@ -201,12 +224,15 @@ def verify_single_doi(
     elif cr_status in (500, 502, 503, 504) or cr_status is None:
         crossref_unavailable = True
         base_result["notes"].append(f"Crossref unavailable: {cr_err or cr_status}")
+    elif cr_status == 200 and cr_json is None and cr_err:
+        crossref_unavailable = True
+        base_result["notes"].append(cr_err)
 
     # 3. Query DataCite API if not found in Crossref (or Crossref unavailable)
     datacite_used = False
     if remote_meta is None:
         dc_url = f"https://api.datacite.org/dois/{encoded_doi}"
-        dc_status, dc_json, dc_err = _fetch_json_safe(dc_url, safe_opener, timeout)
+        dc_status, dc_json, dc_err = _fetch_json_safe(dc_url, safe_opener, timeout, budget=budget)
         if dc_status == 429:
             base_result["outcome"] = DOI_RATE_LIMITED
             base_result["notes"].append("DataCite API returned HTTP 429 rate limit.")
@@ -225,8 +251,8 @@ def verify_single_doi(
             return base_result
 
     if remote_meta is None:
-        base_result["outcome"] = DOI_INCONCLUSIVE if handle_exists else DOI_NOT_FOUND
-        if not handle_exists:
+        base_result["outcome"] = DOI_INCONCLUSIVE if (handle_exists or crossref_unavailable) else DOI_NOT_FOUND
+        if not handle_exists and not crossref_unavailable:
             base_result["notes"].append("DOI could not be resolved in Handle API or metadata registries.")
         return base_result
 
@@ -254,15 +280,47 @@ def verify_changed_dois(
     doi_entries: list[dict[str, Any]],
     opener: urllib.request.OpenerDirector | None = None,
     timeout: float = DEFAULT_TIMEOUT,
+    max_dois: int = DEFAULT_MAX_DOIS,
+    max_total_requests: int = DEFAULT_MAX_DOI_REQUESTS,
+    max_runtime_seconds: float = DEFAULT_MAX_DOI_RUNTIME,
 ) -> dict[str, Any]:
-    """Verify all added or modified DOIs."""
-    results = [verify_single_doi(entry, opener=opener, timeout=timeout) for entry in doi_entries]
+    """Verify added or modified DOIs within explicit global request and runtime budgets."""
+    if not doi_entries:
+        return {"checked_count": 0, "deferred_count": 0, "requests_made": 0, "budget_exhausted": False, "summary": {}, "results": []}
+
+    budget = NetworkBudget(max_requests=max_total_requests, max_runtime_seconds=max_runtime_seconds)
+    active = doi_entries[:max_dois]
+    deferred = doi_entries[max_dois:]
+
+    results = [verify_single_doi(entry, opener=opener, timeout=timeout, budget=budget) for entry in active]
+    for entry in deferred:
+        raw_doi = str(entry.get("new_doi") or entry.get("doi") or "").strip()
+        results.append(
+            {
+                "dataset_id": str(entry.get("dataset_id") or ""),
+                "raw_doi": raw_doi,
+                "normalized_doi": normalize_doi(raw_doi),
+                "outcome": DOI_INCONCLUSIVE,
+                "handle_resolved": False,
+                "external_metadata": None,
+                "notes": [f"DOI deferred: exceeded max_dois budget ({max_dois})."],
+            }
+        )
+
     summary: dict[str, int] = {}
     for item in results:
         o = item["outcome"]
         summary[o] = summary.get(o, 0) + 1
+
+    deferred_count = len(deferred) + sum(
+        1 for item in results[: len(active)] if any("budget" in n.lower() for n in item.get("notes", []))
+    )
+
     return {
         "checked_count": len(results),
+        "deferred_count": deferred_count,
+        "requests_made": budget.requests_made,
+        "budget_exhausted": bool(deferred or budget.exhausted_reason),
         "summary": summary,
         "results": results,
     }
