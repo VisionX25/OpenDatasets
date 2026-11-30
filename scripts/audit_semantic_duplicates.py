@@ -618,8 +618,8 @@ def generate_candidate_pairs(
         8. Specific archive records (Zenodo, Hugging Face, Figshare)
         9. Specific source reference URLs (excluding generic hosting platforms)
       Stream B: Mathematically lossless upper-bound bounded fuzzy title search:
-        - Filters candidates using length ratio bound: L_max / L_min <= (2 - T) / T
-        - Filters candidates using multiset character frequency intersection (real_quick_ratio)
+        - Filters candidates using length ratio bound: 2 * L_min / (L_min + L_max) >= T (difflib real_quick_ratio)
+        - Filters candidates using multiset character frequency intersection (difflib quick_ratio)
         - Evaluates difflib.SequenceMatcher.ratio() on qualifying candidate pairs
     """
     total_records = len(datasets)
@@ -646,22 +646,22 @@ def generate_candidate_pairs(
                 index[("slug", clean_slug)].add(idx)
 
         # 2. Title, normalization, tokens, aliases
-        name = d.get("name")
-        if name is not None and isinstance(name, str):
-            clean_name = name.strip().lower()
-            index[("name", clean_name)].add(idx)
-            norm_name = normalize_title(name)
-            if norm_name:
-                index[("norm_name", norm_name)].add(idx)
-                norm_records.append((len(norm_name), norm_name, Counter(norm_name), idx))
+        raw_name = d.get("name", "")
+        name = raw_name if isinstance(raw_name, str) else ""
+        clean_name = name.strip().lower()
+        index[("name", clean_name)].add(idx)
+        norm_name = normalize_title(name)
+        if norm_name:
+            index[("norm_name", norm_name)].add(idx)
+            norm_records.append((len(norm_name), norm_name, Counter(norm_name), idx))
 
-            tokens = extract_title_tokens(name)
-            for t in tokens:
-                index[("token", t)].add(idx)
+        tokens = extract_title_tokens(name)
+        for t in tokens:
+            index[("token", t)].add(idx)
 
-            aliases = extract_title_aliases(name, d.get("tags"))
-            for a in aliases:
-                index[("alias", a)].add(idx)
+        aliases = extract_title_aliases(name, d.get("tags"))
+        for a in aliases:
+            index[("alias", a)].add(idx)
 
         # 3. Canonical homepage URL
         hp_raw = d.get("homepage_url")
@@ -712,22 +712,21 @@ def generate_candidate_pairs(
     # Stream B: Upper-bound bounded fuzzy title comparison
     norm_records.sort(key=lambda x: x[0])
     num_norm = len(norm_records)
-    max_len_mult = (2.0 - fuzzy_threshold) / fuzzy_threshold
 
     for i in range(num_norm):
         la, ta, ca, orig_i = norm_records[i]
-        max_l = la * max_len_mult
         ca_items = list(ca.items())
         for j in range(i + 1, num_norm):
             lb, tb, cb, orig_j = norm_records[j]
-            if lb > max_l:
+            # Upper Bound 1: Length-based upper bound (difflib real_quick_ratio)
+            if (2.0 * la / (la + lb)) < fuzzy_threshold - 1e-12:
                 break
 
             pair = (orig_i, orig_j) if orig_i < orig_j else (orig_j, orig_i)
             if pair in candidate_pairs:
                 continue
 
-            # Upper Bound 2: Multiset character count intersection (real_quick_ratio)
+            # Upper Bound 2: Multiset character count intersection (difflib quick_ratio)
             cb_get = cb.get
             common_chars = 0
             for ch, cnt in ca_items:
@@ -735,13 +734,13 @@ def generate_candidate_pairs(
                 if cb_cnt:
                     common_chars += cnt if cnt < cb_cnt else cb_cnt
 
-            if (2.0 * common_chars / (la + lb)) < fuzzy_threshold:
+            if (2.0 * common_chars / (la + lb)) < fuzzy_threshold - 1e-12:
                 continue
 
             # Evaluate SequenceMatcher preserving exact (name_a, name_b) order from evaluate_candidate_pair
             id_i = datasets[orig_i].get("id", "")
             id_j = datasets[orig_j].get("id", "")
-            if (id_i, orig_i) <= (id_j, orig_j):
+            if id_i < id_j:
                 s1, s2 = ta, tb
             else:
                 s1, s2 = tb, ta

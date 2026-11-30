@@ -9,7 +9,7 @@ Infrastructure Phase 3 implements comprehensive performance optimization, test s
 | Dimension | Baseline (Pre-Phase 3) | Optimized (Phase 3) | Improvement | Target Met? |
 | :--- | :--- | :--- | :--- | :--- |
 | **Default Python Test Runtime** | ~220 seconds (3m 40s) | **27.93 seconds** | **~7.9x speedup** | **Yes (< 30s)** |
-| **Total Test Items** | 354 tests | **369 tests** (+15 adversarial/catalog tests) | Expanded coverage | Yes |
+| **Total Test Items** | 354 tests | **371 tests** (+17 adversarial/catalog/boundary tests) | Expanded coverage | Yes |
 | **Heavy Test Suite Runtime** | Unmanaged | **76.62 seconds** (3 tests) | Isolated to nightly CI | Yes |
 | **Full Duplicate Scan Comparisons** | 382,375 pairwise comparisons | Multi-tier candidate blocking | **90.6% pair reduction** (35,946 pairs) | Yes |
 | **Duplicate Audit Catalog Runtime** | ~48.5 seconds | **~6.1 seconds** | **~8x speedup** | Yes |
@@ -21,7 +21,7 @@ Infrastructure Phase 3 implements comprehensive performance optimization, test s
 | **Nightly Heavy Suite** | None | `.github/workflows/nightly-heavy.yml` | Nightly heavy tests & budget check | Yes |
 | **Security Scanning** | None | GitHub CodeQL (`codeql.yml`) | Automated Python & JS/TS SAST | Yes |
 | **Catalog Integrity Verification** | Set equality | Strict 6-point verification script | Prevents duplicate/masked entries | Yes |
-| **Pages Deployment Duplication** | Duplicate builds/tests on main | Unified CI deployment pipeline | Zero duplicate runner execution | Yes |
+| **Pages Deployment Duplication** | Duplicate builds/tests on main (`pages.yml`) | Single unified deployment pipeline in `ci.yml` | Zero duplicate runs, `pages.yml` retired | Yes |
 | **Dataset Record Immutability** | 875 records | 875 records | **100% byte-for-byte identical** | Yes |
 | **Legacy Baseline Invariant** | 164 violations | 164 violations | **100% byte-for-byte identical** | Yes |
 
@@ -58,6 +58,7 @@ Where the 12 predicates are:
 
 #### Stream A: Inverted Index for Exact Features and Token Overlaps ($P_1 - P_{10}, P_{12}$)
 - **Predicates $P_1 - P_9$:** Each predicate requires identity between non-empty normalized string tokens or extracted identifiers (ID, slug, name, normalized name, URL, DOI, repo, archive, source reference). By inserting every record into an inverted index keyed by `(dimension, normalized_value)`, any pair satisfying $P_1 - P_9$ is mathematically guaranteed to share at least one inverted index entry.
+- **Missing and Empty Title Equivalence:** In the reference evaluator, dataset titles are retrieved via `record.get("name", "")`. Pairs with missing keys (`{}`), explicit empty strings (`""`), or whitespace-only titles (`"   "`) evaluate to `name_a.strip().lower() == name_b.strip().lower() == ""`, triggering an exact title match signal. Candidate generation mirrors this exact behavior by extracting `raw_name = d.get("name", "")`, normalizing to `""`, and indexing under `("name", "")`. All missing or blank-titled datasets are indexed together, ensuring 100% equivalence without false negatives.
 - **Predicates $P_{10}$ and $P_{12}$:** Token Jaccard similarity is defined as:
   $$J(A, B) = \frac{|A \cap B|}{|A \cup B|}$$
   For $T_{token} > 0$, $J(A, B) \ge T_{token} \implies |A \cap B| \ge 1$. Similarly, $P_{12}$ requires $J(A, B) \ge 0.45 > 0$, requiring $|A \cap B| \ge 1$. Therefore, any pair satisfying $P_{10}$ or $P_{12}$ must share at least one title token from `extract_title_tokens()`. By indexing all extracted tokens under `("token", t)`, every such pair is guaranteed to share an inverted index entry.
@@ -66,22 +67,23 @@ Where the 12 predicates are:
 #### Stream B: Upper-Bound Bounded Fuzzy Title Search ($P_{11}$)
 Predicate $P_{11}$ evaluates fuzzy title similarity via `difflib.SequenceMatcher(None, s_1, s_2).ratio()`, where $s_1, s_2$ are normalized titles. Let $L_a = |s_1|$ and $L_b = |s_2|$.
 
-1. **Upper Bound 1 (Title Length Ratio):**
-   The total number of matching characters $M$ cannot exceed $\min(L_a, L_b)$. Therefore:
-   $$\text{ratio}(s_1, s_2) = \frac{2M}{L_a + L_b} \le \frac{2\min(L_a, L_b)}{L_a + L_b}$$
-   For $\text{ratio} \ge T_{fuzzy}$, assuming $L_a \le L_b$:
-   $$\frac{2 L_a}{L_a + L_b} \ge T_{fuzzy} \iff L_b \le \frac{2 - T_{fuzzy}}{T_{fuzzy}} L_a$$
-   Any pair where $L_b > \frac{2 - T_{fuzzy}}{T_{fuzzy}} L_a$ cannot mathematically meet the threshold and is safely pruned.
+1. **Upper Bound 1 (Title Length Ratio / `real_quick_ratio`):**
+   In Python's `difflib.SequenceMatcher`, `real_quick_ratio()` evaluates the length-based upper bound:
+   $$\text{real\_quick\_ratio}(s_1, s_2) = \frac{2\min(L_a, L_b)}{L_a + L_b}$$
+   With normalized records sorted in ascending order of length, for fixed outer record length $L_a$ and candidate length $L_b \ge L_a$:
+   $$\frac{2 L_a}{L_a + L_b} < T_{fuzzy} - 10^{-12}$$
+   Because $\frac{2 L_a}{L_a + L_b}$ is monotonically decreasing with respect to $L_b$, once this inequality is met for candidate $j$, all subsequent candidates $j' > j$ also satisfy the condition. The inner loop terminates via `break` with absolute mathematical safety. The epsilon buffer ($10^{-12}$) prevents floating-point rounding errors from prematurely pruning pairs exactly at threshold boundaries.
 
-2. **Upper Bound 2 (Multiset Character Frequency / `real_quick_ratio`):**
+2. **Upper Bound 2 (Multiset Character Frequency / `quick_ratio`):**
+   In Python's `difflib.SequenceMatcher`, `quick_ratio()` evaluates the multiset character frequency intersection bound:
    Let $C_a(c)$ and $C_b(c)$ denote the count of character $c$ in $s_1$ and $s_2$ respectively. The number of matching characters is bounded by the multiset intersection:
    $$M \le \sum_{c \in \Sigma} \min(C_a(c), C_b(c))$$
    Therefore:
-   $$\text{ratio}(s_1, s_2) \le \text{real\_quick\_ratio}(s_1, s_2) = \frac{2 \sum_{c} \min(C_a(c), C_b(c))}{L_a + L_b}$$
-   If $\text{real\_quick\_ratio} < T_{fuzzy}$, `ratio()` cannot reach $T_{fuzzy}$ and the pair is safely excluded.
+   $$\text{ratio}(s_1, s_2) \le \text{quick\_ratio}(s_1, s_2) = \frac{2 \sum_{c} \min(C_a(c), C_b(c))}{L_a + L_b}$$
+   If $\text{quick\_ratio} < T_{fuzzy} - 10^{-12}$, `ratio()` cannot reach $T_{fuzzy}$ and the candidate pair is safely skipped via `continue`.
 
 3. **SequenceMatcher Sensitivity and Exact Argument Ordering:**
-   `SequenceMatcher(None, a, b).ratio()` can vary slightly depending on sequence argument ordering due to heuristic block matching. In `evaluate_candidate_pair()`, arguments are deterministically ordered such that the record with lexicographically smaller ID is argument `a`. Stream B mirrors this exact ordering when evaluating qualifying candidate pairs, guaranteeing 100% equivalence with zero false negatives.
+   `SequenceMatcher(None, a, b).ratio()` can vary slightly depending on sequence argument ordering due to heuristic block matching. In `evaluate_candidate_pair()`, arguments are deterministically ordered such that if `id_a >= id_b`, arguments swap. Candidate generation mirrors this exact behavior (`if id_i < id_j: s1, s2 = ta, tb else: s1, s2 = tb, ta`), including identical-ID swap parity, guaranteeing 100% equivalence with zero false negatives.
 
 ### 2.3 Verification Modes
 
@@ -109,11 +111,11 @@ addopts = -m "not heavy"
 ### 3.2 Test Categorization & Runtimes
 
 - **Default Fast Test Suite (`pytest` / `pytest -m "not heavy"`):**
-  - **366 passed, 3 deselected in 27.93s**.
-  - Covers all unit tests, schema validation, ratchet Git enforcement, adversarial edge cases, randomized catalogs, and catalog integrity checks.
+  - **368 passed, 3 deselected in ~30s**.
+  - Covers all unit tests, schema validation, ratchet Git enforcement, adversarial edge cases, randomized catalogs, title equivalence semantics, floating-point boundary safety, and catalog integrity checks.
   - Satisfies the < 30 second CI requirement.
 - **Heavy Test Suite (`pytest -m heavy`):**
-  - **3 passed, 366 deselected in 76.62s**.
+  - **3 passed, 368 deselected in ~76s**.
   - Real heavy test functions:
     1. `test_audit_catalog_deterministic_output`: Validates deterministic repeatability across repeated runs.
     2. `test_audit_semantic_duplicates_dynamic_counts_and_provenance`: Validates dynamic pair calculations (382,375 pairs) and summary text invariants.
@@ -123,19 +125,21 @@ addopts = -m "not heavy"
 
 ## 4. Reusable CI and Pages Architecture
 
-### 4.1 Eliminating Duplicate Execution on `main`
+### 4.1 Eliminating Duplicate Execution on `main` and Retiring `pages.yml`
 
-Previously, both `ci.yml` and `pages.yml` triggered simultaneously on pushes to `main`, duplicating Python validation, pytest, npm test, ESLint, and bundle compilation across two independent virtual machines.
+Previously, both `ci.yml` and `pages.yml` triggered simultaneously on pushes to `main`, duplicating Python validation, pytest, npm test, ESLint, and bundle compilation across two independent virtual machines. Furthermore, keeping a separate `pages.yml` workflow created the risk of manual administrative deployments bypassing ratchet checks and regression tests.
 
-Phase 3 consolidates automated deployment into `.github/workflows/ci.yml`:
-1. **Job 1 (`python-validation`):** Validates metadata, runs ratchet checks, executes fast test suite, and uploads audit artifacts (if changes detected).
-2. **Job 2 (`frontend-quality`):** Runs npm audit, unit tests, ESLint, compiles production bundle with `DEPLOY_BASE`, runs `prepare_pages.py`, and strictly validates catalog integrity. On push to `main`, it uploads the Pages deployment artifact.
-3. **Job 3 (`deploy-pages`):** Gated by `needs: [python-validation, frontend-quality]` and `if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'`. Deploys the verified artifact directly to GitHub Pages.
+Phase 3 consolidates automated deployment into a single unified pipeline in `.github/workflows/ci.yml` and retires `.github/workflows/pages.yml`:
+1. **Job 1 (`python-validation`):** Validates metadata with Phase 2 ratchet checks against trusted base commit, executes the fast test suite, verifies catalog generation, and uploads audit artifacts (if changes detected).
+2. **Job 2 (`frontend-quality`):** Runs npm audit, unit tests, ESLint, compiles production bundle with `DEPLOY_BASE`, runs `prepare_pages.py`, and strictly validates catalog integrity. On push to `main`, it packages and uploads the Pages deployment artifact.
+3. **Job 3 (`deploy-pages`):** Gated strictly by `needs: [python-validation, frontend-quality]`, `if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'`, and isolated under concurrency group `concurrency: group: pages, cancel-in-progress: false`. Deploys the verified artifact directly to GitHub Pages.
 
-**Benefits:**
+**Deployment Safety Guarantees:**
 - **Zero Duplicate Builds:** On push to `main`, build and validation execute exactly once.
-- **Least-Privilege Security:** PR runs execute with `contents: read`. Privileged tokens (`pages: write`, `id-token: write`) are never granted to untrusted PR code.
-- **Workflow Role Separation:** `.github/workflows/pages.yml` is retained exclusively for manual `workflow_dispatch` administrative deployments.
+- **Serial, Atomic Deployments:** Dedicated job-level concurrency `pages` ensures overlapping runs queue serially and never cancel in-progress deployments.
+- **Strict Ratchet Gating:** Deployments can never occur without both Python validation (including Phase 2 ratchet checks) and frontend tests passing.
+- **Feature Branch and PR Isolation:** Deployments are prohibited on pull requests or feature branch runs (`github.ref == 'refs/heads/main' && github.event_name != 'pull_request'`). Manual `workflow_dispatch` on feature branches will run CI verification but cannot trigger Pages deployment.
+- **Retired Redundant Workflow:** Deleting `.github/workflows/pages.yml` eliminates duplicate runner overhead and closes any unratcheted deployment pathways.
 
 ---
 

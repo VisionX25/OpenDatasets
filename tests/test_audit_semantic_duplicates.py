@@ -647,6 +647,93 @@ def test_adversarial_custom_and_boundary_thresholds() -> None:
         )
 
 
+def test_adversarial_missing_and_empty_name_semantics() -> None:
+    """Verify that records with missing, empty, or whitespace-only names preserve exact reference semantics.
+
+    Tests:
+      - Both records missing 'name' ({} vs {})
+      - Missing name vs empty name ({} vs {"name": ""})
+      - Empty names ({"name": ""} vs {"name": ""})
+      - Whitespace-only names ({"name": "   "} vs {"name": "\t\n"})
+      - Coexistence with standard named records
+    """
+    records = [
+        {"id": "missing-1"},
+        {"id": "missing-2"},
+        {"id": "empty-1", "name": ""},
+        {"id": "empty-2", "name": ""},
+        {"id": "whitespace-1", "name": "   "},
+        {"id": "whitespace-2", "name": "\t\n  \r"},
+        {"id": "normal-1", "name": "Audio Event Detection Benchmark"},
+        {"id": "normal-2", "name": "Audio Event Detection Suite"},
+    ]
+
+    res_blocked = audit_catalog_semantic_duplicates(records, reference_mode=False)
+    res_ref = audit_catalog_semantic_duplicates(records, reference_mode=True)
+
+    assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"]
+    assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"]
+
+    # Verify that all missing/empty/whitespace records pair with each other via exact_name_match
+    blank_ids = ["missing-1", "missing-2", "empty-1", "empty-2", "whitespace-1", "whitespace-2"]
+    pair_map = {p["pair_id"]: p for p in res_blocked["candidate_pairs"]}
+
+    for i in range(len(blank_ids)):
+        for j in range(i + 1, len(blank_ids)):
+            a, b = blank_ids[i], blank_ids[j]
+            p_id = f"{min(a, b)}__{max(a, b)}"
+            assert p_id in pair_map, f"Missing expected candidate pair for {p_id}"
+            match = pair_map[p_id]
+            assert match["matching_signals"]["exact_name_match"] is True
+
+
+def test_adversarial_floating_point_boundary_safety() -> None:
+    """Verify epsilon boundary safety and argument ordering under exact and neighboring thresholds.
+
+    Tests:
+      - Threshold boundaries: T in {0.799999999, 0.800000000, 0.800000001}
+      - Length ratio bounds exactly at 0.80: La=4, Lb=6 -> 2*4/(4+6) = 0.800000000
+      - Equal ID records with different titles to test argument swap parity
+    """
+    records = [
+        {"id": "exact-ratio-a", "name": "aaaa"},
+        {"id": "exact-ratio-b", "name": "aaaaaa"},
+        {"id": "equal-id", "name": "Alpha Beta Gamma"},
+        {"id": "equal-id", "name": "Alpha Beta Delta"},
+        {"id": "unrelated", "name": "Completely Distinct Benchmark"},
+    ]
+
+    thresholds = [0.799999999, 0.800000000, 0.800000001]
+    for f_thresh in thresholds:
+        res_blocked = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            reference_mode=False,
+        )
+        res_ref = audit_catalog_semantic_duplicates(
+            records,
+            fuzzy_threshold=f_thresh,
+            reference_mode=True,
+        )
+
+        assert res_blocked["audit_metadata"]["total_candidate_pairs"] == res_ref["audit_metadata"]["total_candidate_pairs"], (
+            f"Candidate pair count mismatch at threshold {f_thresh}"
+        )
+        assert res_blocked["candidate_pairs"] == res_ref["candidate_pairs"], (
+            f"Candidate pairs mismatch at threshold {f_thresh}"
+        )
+
+    # At exactly 0.800000000, 'aaaa' and 'aaaaaa' ratio is exactly 0.80, so it must be a candidate
+    res_80 = audit_catalog_semantic_duplicates(records, fuzzy_threshold=0.80, reference_mode=False)
+    pair_ids = {p["pair_id"] for p in res_80["candidate_pairs"]}
+    assert "exact-ratio-a__exact-ratio-b" in pair_ids
+
+    # At 0.800000001 (> 0.80), ratio 0.80 does not reach the threshold
+    res_above = audit_catalog_semantic_duplicates(records, fuzzy_threshold=0.800000001, reference_mode=False)
+    pair_ids_above = {p["pair_id"] for p in res_above["candidate_pairs"]}
+    assert "exact-ratio-a__exact-ratio-b" not in pair_ids_above
+
+
 def test_deterministic_randomized_catalogs_equivalence() -> None:
     """Verify exact equivalence across multiple deterministically seeded randomized catalogs with various thresholds."""
     import random
