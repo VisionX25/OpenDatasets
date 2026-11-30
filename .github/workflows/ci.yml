@@ -95,6 +95,60 @@ jobs:
           python3 scripts/generate_catalog.py --output /tmp/catalog.2.json --quiet
           diff -u /tmp/catalog.1.json /tmp/catalog.2.json
 
+      - name: Run scientific pre-merge dataset review
+        id: scientific-review
+        if: github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true'
+        run: |
+          set +e
+          python3 scripts/pr_scientific_review.py \
+            --base-sha "${{ github.event.pull_request.base.sha }}" \
+            --head-sha "${{ github.event.pull_request.head.sha }}" \
+            --pr-number "${{ github.event.pull_request.number }}" \
+            --output-dir "$RUNNER_TEMP/scientific-review" \
+            --summary-file "$GITHUB_STEP_SUMMARY"
+          REVIEW_EXIT_CODE=$?
+          echo "exit_code=$REVIEW_EXIT_CODE" >> "$GITHUB_OUTPUT"
+          exit $REVIEW_EXIT_CODE
+        continue-on-error: true
+
+      - name: Enforce scientific review artifact budget (<= 2 MB)
+        id: review-budget
+        if: always() && github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true'
+        run: |
+          MAX_BYTES=2097152 # 2 MiB
+          REV_DIR="$RUNNER_TEMP/scientific-review"
+          if [ -d "$REV_DIR" ]; then
+            TOTAL_BYTES=$(find "$REV_DIR" -type f -exec stat -c%s {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')
+            echo "Scientific review artifacts: $TOTAL_BYTES bytes (budget: $MAX_BYTES bytes)"
+            if [ "$TOTAL_BYTES" -gt "$MAX_BYTES" ]; then
+              echo "::error::Scientific review artifacts ($TOTAL_BYTES bytes) exceed 2 MiB budget."
+              rm -rf "$REV_DIR"
+              echo "within_budget=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            else
+              echo "within_budget=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "within_budget=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload scientific review artifact (7-day retention)
+        if: always() && github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true' && steps.review-budget.outputs.within_budget == 'true'
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: scientific-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/scientific-review/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Propagate scientific review blocking status
+        if: always() && github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true'
+        run: |
+          if [ "${{ steps.scientific-review.outputs.exit_code }}" != "0" ]; then
+            echo "::error::Scientific pre-merge review reported blocking findings (exit code ${{ steps.scientific-review.outputs.exit_code }})."
+            exit "${{ steps.scientific-review.outputs.exit_code }}"
+          fi
+
       - name: Generate dataset audit reports
         id: audits
         if: always() && steps.dataset-changes.outputs.should_audit == 'true'
