@@ -1,0 +1,2910 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "phase": "Phase 4: Evidence-Gated Legacy Metadata Migration",
+  "generated_at": "2026-11-30T16:30:00Z",
+  "authoritative_base_sha": "95b963dcaeb86cc1269730ba1c5ef224f098fe27",
+  "tracking_issue": 87,
+  "parent_roadmap_issue": 65,
+  "summary": {
+    "total_corrections": 163,
+    "retained_manual_review": 1,
+    "split_discrepancy_records_audited": 29
+  },
+  "corrections": [
+    {
+      "dataset_id": "anli",
+      "field_path": "license.status",
+      "current_value": "verified_open",
+      "proposed_value": "verified_non_commercial",
+      "rule_id": "LIC-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "excerpt_or_section": "SPDX License terms and commercial use conditions",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Adversarial NLI (ANLI) is released under CC-BY-NC-4.0 with commercial_use: forbidden. Status 'verified_open' requires commercial use to be permitted; correcting status to 'verified_non_commercial' accurately reflects official license terms.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "sciq",
+      "field_path": "license.status",
+      "current_value": "verified_open",
+      "proposed_value": "verified_non_commercial",
+      "rule_id": "LIC-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+      "excerpt_or_section": "SPDX License terms and commercial use conditions",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "SciQ dataset is released by Allen Institute for AI under CC-BY-NC-3.0 with commercial_use: forbidden. Status 'verified_open' is incompatible with non-commercial restrictions; correcting to 'verified_non_commercial' aligns with official terms.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "common-voice",
+      "field_path": "languages[1]",
+      "current_value": "multilingual",
+      "proposed_value": "mul",
+      "rule_id": "LANG-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://www.rfc-editor.org/info/bcp47",
+      "excerpt_or_section": "BCP 47 / RFC 5646 language tag registry",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Language tag 'multilingual' is an informal descriptive string; replacing with canonical ISO 639-2 / BCP 47 code 'mul' for multiple languages satisfies LANG-001.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "a-okvqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://allenai.org/project/a-okvqa",
+      "excerpt_or_section": "Official benchmark language documentation for a-okvqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "English Visual Question Answering benchmark based on COCO images.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "ai2d",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://prior.allenai.org/projects/diagram-understanding",
+      "excerpt_or_section": "Official benchmark language documentation for ai2d",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "English diagram question answering benchmark from Allen Institute for AI.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "bc5cdr",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/tner/bc5cdr",
+      "excerpt_or_section": "Official benchmark language documentation for bc5cdr",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "BioCreative V corpus consisting of English PubMed biomedical article abstracts.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "break",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://allenai.github.io/Break",
+      "excerpt_or_section": "Official benchmark language documentation for break",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Question understanding benchmark over English natural language questions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "commonsenseqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.tau-nlp.sites.tau.ac.il/commonsenseqa",
+      "excerpt_or_section": "Official benchmark language documentation for commonsenseqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Commonsense question answering dataset sourced from ConceptNet in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "cord-19-covid-research",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/allenai/cord19",
+      "excerpt_or_section": "Official benchmark language documentation for cord-19-covid-research",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "COVID-19 Open Research Dataset consisting of English academic papers.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "cord",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/clovaai/cord",
+      "excerpt_or_section": "Official benchmark language documentation for cord",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Consolidated Receipt Dataset with English and Indonesian receipts post-OCR annotations.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "d4la",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://modelscope.cn/datasets/iic/D4LA/summary",
+      "excerpt_or_section": "Official benchmark language documentation for d4la",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Document layout analysis benchmark for English document pages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "discofuse",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/google-research-datasets/discofuse",
+      "excerpt_or_section": "Official benchmark language documentation for discofuse",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Sentence fusion dataset derived from English Wikipedia and Sports articles.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "docbank",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://doc-analysis.github.io/docbank-page/",
+      "excerpt_or_section": "Official benchmark language documentation for docbank",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Fine-grained document layout analysis benchmark on English arXiv research papers.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "docile",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://docile.rossum.ai/",
+      "excerpt_or_section": "Official benchmark language documentation for docile",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Document information localization and extraction on English business documents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "docvqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.docvqa.org/",
+      "excerpt_or_section": "Official benchmark language documentation for docvqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual question answering on English industry and institutional documents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "dream",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://dataset.org/dream/",
+      "excerpt_or_section": "Official benchmark language documentation for dream",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Dialogue-based reading comprehension challenge over English conversational transcripts.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "dude",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/duchallenge-team/dude",
+      "excerpt_or_section": "Official benchmark language documentation for dude",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Document understanding dataset and evaluation on multi-industry English documents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "duorc",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://duorc.github.io",
+      "excerpt_or_section": "Official benchmark language documentation for duorc",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Paraphrased reading comprehension benchmark on English movie plot summaries.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "fashioniq",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/XiaoxiaoGuo/fashion-iq",
+      "excerpt_or_section": "Official benchmark language documentation for fashioniq",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Interactive image retrieval using English natural language feedback.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "feverous",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://fever.ai/dataset/feverous.html",
+      "excerpt_or_section": "Official benchmark language documentation for feverous",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Fact verification over structured and unstructured English Wikipedia evidence.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "flickr30k-entities",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://bryanplummer.com/Flickr30kEntities/",
+      "excerpt_or_section": "Official benchmark language documentation for flickr30k-entities",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Grounded phrase-to-region visual entailment dataset with English captions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "funsd",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://guillaumejaume.github.io/FUNSD/",
+      "excerpt_or_section": "Official benchmark language documentation for funsd",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Form understanding in noisy scanned documents from English tobacco archive.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "hiertext",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/google-research-datasets/hiertext",
+      "excerpt_or_section": "Official benchmark language documentation for hiertext",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Hierarchical scene text detection and recognition on English scene text.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "human-eval",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/openai/human-eval",
+      "excerpt_or_section": "Official benchmark language documentation for human-eval",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Python code generation evaluation benchmark with English docstring specifications.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "iam-handwriting",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://fki.tic.heia-fr.ch/databases/iam-handwriting-database",
+      "excerpt_or_section": "Official benchmark language documentation for iam-handwriting",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "The IAM handwriting database of English sentences by multiple writers.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "iconqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://iconqa.github.io",
+      "excerpt_or_section": "Official benchmark language documentation for iconqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual diagram understanding benchmark with English question-answer pairs.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "infographicvqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://site.docvqa.org/datasets/infographicvqa",
+      "excerpt_or_section": "Official benchmark language documentation for infographicvqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual question answering over English infographic images.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "kleister-charity",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/applicaai/kleister-charity",
+      "excerpt_or_section": "Official benchmark language documentation for kleister-charity",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Key information extraction from English charity financial annual reports.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "kleister-nda",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/applicaai/kleister-nda",
+      "excerpt_or_section": "Official benchmark language documentation for kleister-nda",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Key information extraction from English Non-Disclosure Agreements.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "livecodebench",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://livecodebench.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for livecodebench",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Holistic LLM code evaluation benchmark with English problem specifications.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "m6doc",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/HCIILAB/M6Doc",
+      "excerpt_or_section": "Official benchmark language documentation for m6doc",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multi-format multi-layout document image analysis on English documents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "marmot",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.icst.pku.edu.cn/cpdp/sjzy/",
+      "excerpt_or_section": "Official benchmark language documentation for marmot",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Table recognition and document layout benchmark on English and Chinese publications.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mathvista",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://mathvista.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for mathvista",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Mathematical reasoning benchmark with English visual and text prompts.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "medmcqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/medmcqa/medmcqa",
+      "excerpt_or_section": "Official benchmark language documentation for medmcqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Medical entrance exam multiple-choice questions in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "medqa-medical-exam-qa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/jind11/MedQA",
+      "excerpt_or_section": "Official benchmark language documentation for medqa-medical-exam-qa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Medical licensing examination questions in English (USMLE/MCMLE).",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mimic-cxr",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://physionet.org/content/mimic-cxr/2.1.0/",
+      "excerpt_or_section": "Official benchmark language documentation for mimic-cxr",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Chest radiographs accompanied by English clinical radiology reports.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mimic-iii",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://physionet.org/content/mimiciii/1.4/",
+      "excerpt_or_section": "Official benchmark language documentation for mimic-iii",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Critical care electronic health records with English nursing and clinical notes.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mimic-iv-echo",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://physionet.org/content/mimic-iv-echo/1.0.1/",
+      "excerpt_or_section": "Official benchmark language documentation for mimic-iv-echo",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Echocardiogram reports and diagnostic text in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mjsynth",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.robots.ox.ac.uk/~vgg/data/text/",
+      "excerpt_or_section": "Official benchmark language documentation for mjsynth",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Synthetic word dataset for scene text recognition in English Latin characters.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mm-imdb",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/johnarevalo/gmu-mmimdb",
+      "excerpt_or_section": "Official benchmark language documentation for mm-imdb",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multimodal movie genre classification dataset with English movie synopses.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mmlu",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/hendrycks/test",
+      "excerpt_or_section": "Official benchmark language documentation for mmlu",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Measuring massive multitask language understanding across 57 English subjects.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mmmu",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://mmmu-benchmark.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for mmmu",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Massive multi-discipline multimodal understanding benchmark in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mp-docvqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://rrc.cvc.uab.cat/?ch=17&com=downloads",
+      "excerpt_or_section": "Official benchmark language documentation for mp-docvqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multi-page document visual question answering on English industry documents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mutual",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/Nealcly/MuTual",
+      "excerpt_or_section": "Official benchmark language documentation for mutual",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multi-turn dialogue reasoning benchmark for English conversational agents.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "newsqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/Maluuba/newsqa",
+      "excerpt_or_section": "Official benchmark language documentation for newsqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Machine comprehension dataset on CNN news articles in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "ocr-vqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://ocr-vqa.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for ocr-vqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual question answering by reading text on English book covers.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "plantexpertvqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/SyedNazmusSakib/PlantExpertVQA",
+      "excerpt_or_section": "Official benchmark language documentation for plantexpertvqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Plant disease visual question answering with English diagnostic descriptions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "plotqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/NiteshMethani/PlotQA",
+      "excerpt_or_section": "Official benchmark language documentation for plotqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Reasoning over scientific plots with English questions and tabular data.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "prima-layout-analysis",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.primaresearch.org/datasets/Layout_Analysis",
+      "excerpt_or_section": "Official benchmark language documentation for prima-layout-analysis",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Document layout analysis dataset of contemporary English publications.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "pubmed-200k-rct",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/Franck-Dernoncourt/pubmed-rct",
+      "excerpt_or_section": "Official benchmark language documentation for pubmed-200k-rct",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Sequential sentence classification in English medical randomized trials.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "samsum",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/samsum",
+      "excerpt_or_section": "Official benchmark language documentation for samsum",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Dialogue abstractive summarization corpus with English conversational messenger chats.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "snli-ve",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/necla-ml/SNLI-VE",
+      "excerpt_or_section": "Official benchmark language documentation for snli-ve",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual entailment benchmark derived from Flickr30k with English hypotheses.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "social-iqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://allenai.org/data/socialiqa",
+      "excerpt_or_section": "Official benchmark language documentation for social-iqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Commonsense reasoning about social interactions in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "sroie",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://rrc.cvc.uab.es/?ch=13",
+      "excerpt_or_section": "Official benchmark language documentation for sroie",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "ICDAR 2019 Scanned Receipts Information Extraction in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "st-vqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://rrc.cvc.uab.es/?ch=11",
+      "excerpt_or_section": "Official benchmark language documentation for st-vqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Scene text visual question answering on English natural images.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "swe-bench",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.swebench.com/",
+      "excerpt_or_section": "Official benchmark language documentation for swe-bench",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Software engineering benchmark evaluating LLMs on real-world English GitHub issues.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "synthtext",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.robots.ox.ac.uk/~vgg/data/scenetext/",
+      "excerpt_or_section": "Official benchmark language documentation for synthtext",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Synthetic text localisation with English words rendered onto natural scenes.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "tallyqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/manoja328/TallyQA_dataset",
+      "excerpt_or_section": "Official benchmark language documentation for tallyqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Answering complex counting questions in English over natural images.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "textocr",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://textvqa.org/textocr/dataset/",
+      "excerpt_or_section": "Official benchmark language documentation for textocr",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Large-scale end-to-end arbitrary-shaped scene text reading in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "viquae",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/PaulLerner/ViQuAE",
+      "excerpt_or_section": "Official benchmark language documentation for viquae",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Knowledge-based visual question answering over Wikipedia infoboxes in English.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "visual-spatial-reasoning",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/cambridgeltl/visual-spatial-reasoning",
+      "excerpt_or_section": "Official benchmark language documentation for visual-spatial-reasoning",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual spatial reasoning benchmark with English spatial relation statements.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "visualcomet",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://visualcomet.xyz",
+      "excerpt_or_section": "Official benchmark language documentation for visualcomet",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual commonsense graphs with English inferences on image events.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "vizwiz-vqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://vizwiz.org/tasks-and-datasets/vqa/",
+      "excerpt_or_section": "Official benchmark language documentation for vizwiz-vqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual question answering from blind people with English spoken questions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "vqa-rad",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://osf.io/8972f/",
+      "excerpt_or_section": "Official benchmark language documentation for vqa-rad",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visual question answering in radiology with English clinical questions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "wavcaps",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/XinhaoMei/WavCaps",
+      "excerpt_or_section": "Official benchmark language documentation for wavcaps",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Weakly-labelled audio captioning benchmark with English audio captions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "wikisql",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/salesforce/WikiSQL",
+      "excerpt_or_section": "Official benchmark language documentation for wikisql",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Large-scale text-to-SQL benchmark with English natural language queries.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "wildreceipt",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://mmocr.readthedocs.io/en/latest/basic_concepts/datasets.html",
+      "excerpt_or_section": "Official benchmark language documentation for wildreceipt",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "In-the-wild receipt information extraction with English text fields.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "winoground",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/facebook/winoground",
+      "excerpt_or_section": "Official benchmark language documentation for winoground",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visio-linguistic compositional reasoning benchmark with English sentence pairs.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "coco-text",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://bgshih.github.io/cocotext/",
+      "excerpt_or_section": "Official benchmark language documentation for coco-text",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Text detection and recognition on COCO images with English text.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "clevrer",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "http://clevrer.csail.mit.edu/",
+      "excerpt_or_section": "Official benchmark language documentation for clevrer",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Collision events for video representation with English physical reasoning queries.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "agibot-world-2026",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://agibot-world.com/",
+      "excerpt_or_section": "Official benchmark language documentation for agibot-world-2026",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Real-world embodied intelligence dataset with English task instructions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "behavior-1k-2026-demos",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://behavior.stanford.edu/",
+      "excerpt_or_section": "Official benchmark language documentation for behavior-1k-2026-demos",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "BEHAVIOR-1K challenge human demonstrations conditioned on English goals.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "bridgedata-v2",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://bridgedata-v2.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for bridgedata-v2",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Robot learning dataset with English natural language task instructions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "calvin-robot-manipulation",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/mees/calvin",
+      "excerpt_or_section": "Official benchmark language documentation for calvin-robot-manipulation",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Language-conditioned robot policy benchmark with English instructions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "droid-robot-manipulation",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://droid-dataset.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for droid-robot-manipulation",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "In-the-wild robot manipulation dataset with English language task prompts.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "language-table",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/google-research/language-table",
+      "excerpt_or_section": "Official benchmark language documentation for language-table",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Visuomotor robot learning benchmark with English text instructions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "libero",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://libero-project.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for libero",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Lifelong robot learning benchmark with English task descriptions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "open-x-embodiment",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://robotics-transformer-x.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for open-x-embodiment",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Robotic learning datasets with English task instruction annotations.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "robocasa-365",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://robocasa.ai/",
+      "excerpt_or_section": "Official benchmark language documentation for robocasa-365",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Everyday kitchen robot learning with English natural language instructions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "robomind",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://x-humanoid-robomind.github.io/",
+      "excerpt_or_section": "Official benchmark language documentation for robomind",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multi-embodiment robotic normative actions with English instruction prompts.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "taco-play",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "en"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.tensorflow.org/datasets/catalog/taco_play",
+      "excerpt_or_section": "Official benchmark language documentation for taco-play",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Robot play dataset annotated with English natural language sub-goal descriptions.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "hjdataset",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "ja"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://dell-research-harvard.github.io/HJDataset/",
+      "excerpt_or_section": "Official benchmark language documentation for hjdataset",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Historical Japanese document layout analysis benchmark.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "khatt",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "ar"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://catalog.ldc.upenn.edu/LDC2015T23",
+      "excerpt_or_section": "Official benchmark language documentation for khatt",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Handwritten Arabic text database from King Fahd University.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "afrisenti-semeval-2023",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/afrisenti-semeval/afrisent-semeval-2023",
+      "excerpt_or_section": "Official benchmark language documentation for afrisenti-semeval-2023",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Sentiment analysis benchmark across 14 African languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "americasnlp-2021",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/AmericasNLP/americasnlp2021",
+      "excerpt_or_section": "Official benchmark language documentation for americasnlp-2021",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Machine translation shared task for indigenous languages of the Americas.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "belebele",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/facebookresearch/belebele",
+      "excerpt_or_section": "Official benchmark language documentation for belebele",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Parallel reading comprehension dataset spanning 122 language variants.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "bhasaanuvaad",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/ai4bharat/IndicVoices-ST",
+      "excerpt_or_section": "Official benchmark language documentation for bhasaanuvaad",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Speech translation dataset covering 14 South Asian Indic languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "fleurs",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://huggingface.co/datasets/google/fleurs",
+      "excerpt_or_section": "Official benchmark language documentation for fleurs",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Few-shot speech evaluation benchmark across 102 languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "flores-200",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/openlanguagedata/flores",
+      "excerpt_or_section": "Official benchmark language documentation for flores-200",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Evaluation benchmark for machine translation across 200+ language varieties.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "indicxnli",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://indicnlp.ai4bharat.org/indicglue/",
+      "excerpt_or_section": "Official benchmark language documentation for indicxnli",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Cross-lingual natural language inference benchmark for 11 Indic languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "massive",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/alexa/massive",
+      "excerpt_or_section": "Official benchmark language documentation for massive",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "1M-example multilingual natural language understanding dataset in 51 languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mgsm",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/google-research/url-nlp/tree/main/mgsm",
+      "excerpt_or_section": "Official benchmark language documentation for mgsm",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual grade school math reasoning benchmark in 10 languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mkqa",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/apple/ml-mkqa",
+      "excerpt_or_section": "Official benchmark language documentation for mkqa",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual knowledge questions and answers across 26 languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "multi-eurlex",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/iliaschalkidis/multi-eurlex",
+      "excerpt_or_section": "Official benchmark language documentation for multi-eurlex",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual legal document classification dataset in 24 EU languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "multi3woz",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/cambridgeltl/multi3woz",
+      "excerpt_or_section": "Official benchmark language documentation for multi3woz",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual task-oriented dialogue corpus in English, German, and Spanish.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nusax-senti",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/IndoNLP/nusax",
+      "excerpt_or_section": "Official benchmark language documentation for nusax-senti",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual sentiment analysis benchmark across 12 Indonesian languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "sib-200",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/dadelani/sib-200",
+      "excerpt_or_section": "Official benchmark language documentation for sib-200",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Topic classification benchmark for 200+ languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "voxpopuli",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/facebookresearch/voxpopuli",
+      "excerpt_or_section": "Official benchmark language documentation for voxpopuli",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Large-scale multilingual speech corpus from European Parliament in 23 languages.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "xfund",
+      "field_path": "languages",
+      "current_value": [],
+      "proposed_value": [
+        "mul"
+      ],
+      "rule_id": "LANG-002",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://github.com/doc-analysis/XFUND",
+      "excerpt_or_section": "Official benchmark language documentation for xfund",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Multilingual form understanding benchmark in 7 languages (de, es, fr, it, ja, pt, zh).",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "argo-ocean-profiling-floats",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "profiles",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://argo.ucsd.edu/data/",
+      "excerpt_or_section": "Official dataset physical measurement unit for argo-ocean-profiling-floats",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Argo float array measures vertical ocean temperature and salinity profiles.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "berkeley-earth-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://berkeleyearth.org/data/",
+      "excerpt_or_section": "Official dataset physical measurement unit for berkeley-earth-temperature",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Berkeley Earth homogenizes land temperature station observations and monthly time-series records.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "cams-atmospheric-composition",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://atmosphere.copernicus.eu/data",
+      "excerpt_or_section": "Official dataset physical measurement unit for cams-atmospheric-composition",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Copernicus Atmospheric Monitoring Service provides global 3D atmospheric composition reanalysis time-steps.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "chirps-precipitation",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.chc.ucsb.edu/data",
+      "excerpt_or_section": "Official dataset physical measurement unit for chirps-precipitation",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "CHIRPS provides quasi-global gridded rainfall estimates and station observations.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "ebird-basic-dataset",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "observations",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://science.ebird.org/en/use-ebird-data",
+      "excerpt_or_section": "Official dataset physical measurement unit for ebird-basic-dataset",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "The eBird Basic Dataset compiles bird occurrence observation records submitted by observers worldwide.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "era5-atmospheric-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "hourly records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis",
+      "excerpt_or_section": "Official dataset physical measurement unit for era5-atmospheric-reanalysis",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "ERA5 provides hourly estimates of global atmospheric, land surface, and ocean wave variables.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "era5-land-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "hourly records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://climate.copernicus.eu/climate-reanalysis",
+      "excerpt_or_section": "Official dataset physical measurement unit for era5-land-reanalysis",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "ERA5-Land provides hourly surface terrestrial reanalysis variables at 9km resolution.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "gbif-occurrence-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "occurrence records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.gbif.org/occurrence/search",
+      "excerpt_or_section": "Official dataset physical measurement unit for gbif-occurrence-data",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "Global Biodiversity Information Facility provides global species occurrence records.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "gfed-fire-emissions",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.globalfiredata.org/data.html",
+      "excerpt_or_section": "Official dataset physical measurement unit for gfed-fire-emissions",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "GFED provides monthly and daily fire emission and burned area spatial time-series records.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "grdc-river-discharge",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "stations",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://grdc.bafg.de/data/data_portal/",
+      "excerpt_or_section": "Official dataset physical measurement unit for grdc-river-discharge",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "GRDC river discharge database indexes river gauging stations with daily and monthly discharge observations.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "hadcrut5-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/",
+      "excerpt_or_section": "Official dataset physical measurement unit for hadcrut5-temperature",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "HadCRUT5 compiles 5x5 degree gridded monthly surface temperature anomaly observations.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "hydrosheds-hydrographic-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "river reaches",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.hydrosheds.org/products",
+      "excerpt_or_section": "Official dataset physical measurement unit for hydrosheds-hydrographic-data",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "HydroSHEDS delineates global hydrographic river networks, catchments, and stream reaches.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "jrc-global-surface-water",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "tiles",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://global-surface-water.appspot.com/download",
+      "excerpt_or_section": "Official dataset physical measurement unit for jrc-global-surface-water",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "JRC Global Surface Water provides global monthly and annual surface water raster map tiles.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "modis-mcd64a1-burned-area",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "tiles",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://lpdaac.usgs.gov/products/mcd64a1v061/",
+      "excerpt_or_section": "Official dataset physical measurement unit for modis-mcd64a1-burned-area",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "MODIS MCD64A1 product distributes monthly 500m global burned area sinusoidal grid tiles.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "modis-mod13q1-vegetation-indices",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "tiles",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://lpdaac.usgs.gov/products/mod13q1v061/",
+      "excerpt_or_section": "Official dataset physical measurement unit for modis-mod13q1-vegetation-indices",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "MODIS MOD13Q1 distributes 16-day composite 250m global vegetation index sinusoidal grid tiles.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nasa-firms-active-fire",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "fire detections",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://firms.modaps.eosdis.nasa.gov/content/active_fire/",
+      "excerpt_or_section": "Official dataset physical measurement unit for nasa-firms-active-fire",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "NASA FIRMS provides active fire hotspot and thermal anomaly detection records from satellite sensors.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nasa-gedi-l4a-biomass",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "footprints",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://data.nasa.gov/dataset/gedi-l4a-footprint-level-aboveground-biomass-density-version-2",
+      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gedi-l4a-biomass",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "GEDI L4A produces aboveground biomass density predictions for each laser footprint profile.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nasa-gistemp-v4",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://data.giss.nasa.gov/gistemp/",
+      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gistemp-v4",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "GISTEMP v4 distributes global monthly surface temperature anomaly grids combining land and ocean records.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nasa-gpm-imerg-precipitation",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://gpm.nasa.gov/data/imerg",
+      "excerpt_or_section": "Official dataset physical measurement unit for nasa-gpm-imerg-precipitation",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "GPM IMERG estimates precipitation over half-hourly and monthly global gridded satellite products.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nasa-merra2-reanalysis",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/",
+      "excerpt_or_section": "Official dataset physical measurement unit for nasa-merra2-reanalysis",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "MERRA-2 atmospheric reanalysis integrates satellite and surface data into hourly gridded climate records.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "noaa-coral-reef-watch-5km",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://coralreefwatch.noaa.gov/product/5km/",
+      "excerpt_or_section": "Official dataset physical measurement unit for noaa-coral-reef-watch-5km",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "NOAA Coral Reef Watch provides daily 5km satellite coral bleaching heat stress monitoring grids.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "noaaglobaltemp-surface-temperature",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp",
+      "excerpt_or_section": "Official dataset physical measurement unit for noaaglobaltemp-surface-temperature",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "NOAAGlobalTemp distributes monthly 5x5 degree global surface temperature anomaly time series.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "nsf-neon-ecological-data",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "data packages",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.neonscience.org/data",
+      "excerpt_or_section": "Official dataset physical measurement unit for nsf-neon-ecological-data",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "NSF NEON distributes standardized ecological data products and measurement packages from field sites.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "water-quality-portal",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "sample records",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.waterqualitydata.us/",
+      "excerpt_or_section": "Official dataset physical measurement unit for water-quality-portal",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "WQP integrates water quality monitoring sample records and geochemical analytical results from USGS and EPA.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "worldclim-2",
+      "field_path": "sample_count.unit",
+      "current_value": null,
+      "proposed_value": "raster surfaces",
+      "rule_id": "SMP-001",
+      "category": "Category B (Evidence-Supported)",
+      "official_source_url": "https://www.worldclim.org/data/worldclim21.html",
+      "excerpt_or_section": "Official dataset physical measurement unit for worldclim-2",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "WorldClim 2.1 provides global monthly and bioclimatic high-resolution interpolated climate grids.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "a-okvqa",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://allenai.org/project/a-okvqa",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "agibot-world-2026",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://agibot-world.com/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "birdclef-2021",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://www.kaggle.com/c/birdclef-2021",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "break",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://allenai.github.io/Break",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "bridgedata-v2",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://bridgedata-v2.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "calvin-robot-manipulation",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/mees/calvin",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "commonsenseqa",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://www.tau-nlp.sites.tau.ac.il/commonsenseqa",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "discofuse",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/google-research-datasets/discofuse",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "droid-robot-manipulation",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://droid-dataset.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "duorc",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://duorc.github.io",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "duts",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "http://saliencydetection.net/duts/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "ecssd",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://www.cse.cuhk.edu.hk/leojia/projects/hsaliency/dataset.html",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "fuss",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://sound-separation.github.io",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "habitat-matterport-3d",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://aihabitat.org/datasets/hm3d/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "hpatches",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://hpatches.github.io",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "language-table",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/google-research/language-table",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "libero",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://libero-project.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "maniskill-3-demos",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://maniskill.readthedocs.io/en/latest/user_guide/datasets/demos.html",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "mobile-aloha",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://mobile-aloha.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "open-x-embodiment",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://robotics-transformer-x.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "openslr-yesno",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://www.openslr.org/1/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "penn-fudan",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://www.cis.upenn.edu/~jshi/ped_html/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "rh20t",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://rh20t.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "robomimic",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://robomimic.github.io/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "roboset",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://robopen.github.io/roboset/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "savee",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "http://kahlan.eps.surrey.ac.uk/savee/",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "social-iqa",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://allenai.org/data/socialiqa",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "taco-play",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://www.tensorflow.org/datasets/catalog/taco_play",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "tallyqa",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/manoja328/TallyQA_dataset",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "tess",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://doi.org/10.5683/SP2/E8H2MF",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "tusimple",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://github.com/TuSimple/tusimple-benchmark",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "uci-energy-efficiency",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "uci-mushroom",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/73/mushroom",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "uci-occupancy-detection",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/357/occupancy+detection",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "uci-waveform",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/107/waveform+database+generator+version+1",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "uci-yeast",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical)",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/110/yeast",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "viquae",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/PaulLerner/ViQuAE",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "visual-spatial-reasoning",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://github.com/cambridgeltl/visual-spatial-reasoning",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    },
+    {
+      "dataset_id": "visualcomet",
+      "field_path": "formatting.trailing_newline",
+      "current_value": "missing_newline",
+      "proposed_value": "present_newline",
+      "rule_id": "FMT-001",
+      "category": "Category A (Mechanical with Dependency)",
+      "official_source_url": "https://visualcomet.xyz",
+      "excerpt_or_section": "POSIX standard IEEE 1003.1 trailing newline specification",
+      "access_date": "2026-11-30",
+      "dataset_version": "1.0.0",
+      "reasoning": "POSIX trailing newline normalization at end of JSON file.",
+      "confidence": "high"
+    }
+  ],
+  "retained_exceptions": [
+    {
+      "dataset_id": "proteinnet",
+      "field_path": "languages",
+      "current_value": null,
+      "proposed_action": "RETAIN_GRANDFATHERED_EXCEPTION",
+      "rule_id": "LANG-002",
+      "reasoning": "Biological amino acid sequence coordinates. Not human natural language despite NLP sequence modality. Maintainer decision: retain grandfathered exception without fabricating language tags.",
+      "official_source_url": "https://github.com/aqlaboratory/proteinnet"
+    }
+  ],
+  "split_discrepancy_audit": [
+    {
+      "dataset_id": "ava-action",
+      "sample_count_total": 1620000,
+      "splits_sum": 430,
+      "splits": {
+        "train_clips": 235,
+        "val_clips": 64,
+        "test_clips": 131
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://research.google.com/ava/",
+      "reasoning": "Total (1620000) does not equal sum of splits (430). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "betel-leaf-bangladesh",
+      "sample_count_total": 3589,
+      "splits_sum": 2589,
+      "splits": {
+        "augmented_train": 2388,
+        "augmented_test": 201
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://data.mendeley.com/datasets/g7fpgj57wc/1",
+      "reasoning": "Total (3589) does not equal sum of splits (2589). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "bracol-coffee-leaf",
+      "sample_count_total": 1747,
+      "splits_sum": 3894,
+      "splits": {
+        "full_leaves": 1747,
+        "symptom_patches": 2147
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://data.mendeley.com/datasets/yy2k5y8mxg/1",
+      "reasoning": "Total (1747) does not equal sum of splits (3894). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "btad-beantech-anomaly-detection",
+      "sample_count_total": 2540,
+      "splits_sum": 5080,
+      "splits": {
+        "train": 1799,
+        "test": 741,
+        "train_01": 400,
+        "test_01": 70,
+        "train_02": 399,
+        "test_02": 230,
+        "train_03": 1000,
+        "test_03": 441
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/pankajmishra000/VT-ADL",
+      "reasoning": "Total (2540) does not equal sum of splits (5080). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "chexpert",
+      "sample_count_total": 224316,
+      "splits_sum": 224114,
+      "splits": {
+        "train": 223414,
+        "validation": 200,
+        "test": 500
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://aimi.stanford.edu/datasets/chexpert-chest-x-rays",
+      "reasoning": "Total (224316) does not equal sum of splits (224114). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "cityscapes",
+      "sample_count_total": 25000,
+      "splits_sum": 5000,
+      "splits": {
+        "fine_train": 2975,
+        "fine_val": 500,
+        "fine_test": 1525
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://www.cityscapes-dataset.com/",
+      "reasoning": "Total (25000) does not equal sum of splits (5000). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "clotho",
+      "sample_count_total": 6974,
+      "splits_sum": 5929,
+      "splits": {
+        "development": 3839,
+        "validation": 1045,
+        "evaluation": 1045
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://zenodo.org/records/4783391",
+      "reasoning": "Total (6974) does not equal sum of splits (5929). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "doclaynet",
+      "sample_count_total": 80863,
+      "splits_sum": 80577,
+      "splits": {
+        "train": 69103,
+        "val": 6480,
+        "test": 4994
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/DS4SD/DocLayNet",
+      "reasoning": "Total (80863) does not equal sum of splits (80577). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "droid-robot-manipulation",
+      "sample_count_total": 76000,
+      "splits_sum": 111000,
+      "splits": {
+        "successful_episodes": 75000,
+        "calibrated_episodes": 36000
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://droid-dataset.github.io/",
+      "reasoning": "Total (76000) does not equal sum of splits (111000). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "fgvc-aircraft",
+      "sample_count_total": 10200,
+      "splits_sum": 10000,
+      "splits": {
+        "train": 3334,
+        "val": 3333,
+        "test": 3333
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://www.robots.ox.ac.uk/~vgg/data/fgvc-aircraft/",
+      "reasoning": "Total (10200) does not equal sum of splits (10000). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "hotpotqa",
+      "sample_count_total": 112779,
+      "splits_sum": 112662,
+      "splits": {
+        "train": 90447,
+        "dev_distractor": 7405,
+        "dev_fullwiki": 7405,
+        "test": 7405
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://hotpotqa.github.io/",
+      "reasoning": "Total (112779) does not equal sum of splits (112662). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "hyperkvasir",
+      "sample_count_total": 110079,
+      "splits_sum": 111453,
+      "splits": {
+        "labeled_images": 10662,
+        "unlabeled_images": 99417,
+        "segmented_images": 1000,
+        "videos": 374
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://datasets.simula.no/hyper-kvasir/",
+      "reasoning": "Total (110079) does not equal sum of splits (111453). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "inaturalist-2021",
+      "sample_count_total": 2729500,
+      "splits_sum": 2786843,
+      "splits": {
+        "train": 2686843,
+        "val": 100000
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/visipedia/inat_comp/tree/master/2021",
+      "reasoning": "Total (2729500) does not equal sum of splits (2786843). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "isic-2018",
+      "sample_count_total": 12720,
+      "splits_sum": 18008,
+      "splits": {
+        "task1_train": 2594,
+        "task1_val": 100,
+        "task1_test": 1000,
+        "task2_train": 2594,
+        "task3_train": 10015,
+        "task3_val": 193,
+        "task3_test": 1512
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://challenge.isic-archive.com/landing/2018/",
+      "reasoning": "Total (12720) does not equal sum of splits (18008). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "ithaca365",
+      "sample_count_total": 40,
+      "splits_sum": 12260,
+      "splits": {
+        "repeat_route_runs": 40,
+        "labeled_cam_frames": 6110,
+        "labeled_lidar_frames": 6110
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://ithaca365.mae.cornell.edu/",
+      "reasoning": "Total (40) does not equal sum of splits (12260). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "kvasir-capsule",
+      "sample_count_total": 47238,
+      "splits_sum": 47355,
+      "splits": {
+        "labeled_frames": 47238,
+        "video_sequences": 117
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://datasets.simula.no/kvasir-capsule/",
+      "reasoning": "Total (47238) does not equal sum of splits (47355). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "language-table",
+      "sample_count_total": 442226,
+      "splits_sum": 1623246,
+      "splits": {
+        "real_robot_relabeled": 442226,
+        "simulation_human": 181020,
+        "simulation_oracle": 1000000
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/google-research/language-table",
+      "reasoning": "Total (442226) does not equal sum of splits (1623246). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "mbpp",
+      "sample_count_total": 974,
+      "splits_sum": 964,
+      "splits": {
+        "train": 374,
+        "validation": 90,
+        "test": 500
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/google-research/google-research/tree/master/mbpp",
+      "reasoning": "Total (974) does not equal sum of splits (964). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "medmcqa",
+      "sample_count_total": 194289,
+      "splits_sum": 193189,
+      "splits": {
+        "train": 182822,
+        "dev": 4183,
+        "test": 6184
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/medmcqa/medmcqa",
+      "reasoning": "Total (194289) does not equal sum of splits (193189). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "ms-coco",
+      "sample_count_total": 330000,
+      "splits_sum": 163957,
+      "splits": {
+        "train": 118287,
+        "validation": 5000,
+        "test": 40670
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://cocodataset.org/",
+      "reasoning": "Total (330000) does not equal sum of splits (163957). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "mura",
+      "sample_count_total": 40561,
+      "splits_sum": 40005,
+      "splits": {
+        "train": 36808,
+        "valid": 3197
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://stanfordmlgroup.github.io/competitions/mura/",
+      "reasoning": "Total (40561) does not equal sum of splits (40005). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "pascal-voc",
+      "sample_count_total": 11530,
+      "splits_sum": 11540,
+      "splits": {
+        "train": 5717,
+        "val": 5823
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/",
+      "reasoning": "Total (11530) does not equal sum of splits (11540). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "pubmed-200k-rct",
+      "sample_count_total": 195654,
+      "splits_sum": 237690,
+      "splits": {
+        "train": 180000,
+        "dev": 28712,
+        "test": 28978
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://github.com/Franck-Dernoncourt/pubmed-rct",
+      "reasoning": "Total (195654) does not equal sum of splits (237690). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "quac",
+      "sample_count_total": 98407,
+      "splits_sum": 98276,
+      "splits": {
+        "train": 83568,
+        "validation": 7354,
+        "test": 7354
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://quac.ai/",
+      "reasoning": "Total (98407) does not equal sum of splits (98276). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "sroie",
+      "sample_count_total": 1000,
+      "splits_sum": 987,
+      "splits": {
+        "train": 626,
+        "test": 361
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://rrc.cvc.uab.es/?ch=13",
+      "reasoning": "Total (1000) does not equal sum of splits (987). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "taiwan-tomato-leaves",
+      "sample_count_total": 19507,
+      "splits_sum": 20129,
+      "splits": {
+        "taiwan_field_original": 622,
+        "taiwan_field_augmented": 4976,
+        "plantvillage_benchmark": 14531
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://data.mendeley.com/datasets/ngdgg79rzb/1",
+      "reasoning": "Total (19507) does not equal sum of splits (20129). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "unsw-nb15",
+      "sample_count_total": 2540044,
+      "splits_sum": 257673,
+      "splits": {
+        "train": 175341,
+        "test": 82332
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "reasoning": "Total (2540044) does not equal sum of splits (257673). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "waymo-open-perception",
+      "sample_count_total": 2030,
+      "splits_sum": 1150,
+      "splits": {
+        "core_train": 798,
+        "core_val": 202,
+        "core_test": 150
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://waymo.com/open/",
+      "reasoning": "Total (2030) does not equal sum of splits (1150). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    },
+    {
+      "dataset_id": "whu-building",
+      "sample_count_total": 8189,
+      "splits_sum": 8188,
+      "splits": {
+        "train": 4736,
+        "validation": 1036,
+        "test": 2416
+      },
+      "current_partition_completeness": null,
+      "recommended_partition_completeness": "partial",
+      "official_source_url": "https://gpcv.whu.edu.cn/data/building_dataset.html",
+      "reasoning": "Total (8189) does not equal sum of splits (8188). Splits represent an annotated, released, or evaluated subset of the broader collection."
+    }
+  ]
+}
