@@ -325,6 +325,32 @@ describe('Dataset Search and Filtering Logic', () => {
     expect(matchesCategory(mockCifar, 'natural-language-processing')).toBe(false)
   })
 
+  it('matches graph datasets to tabular-time-series category', () => {
+    const graphDataset: DatasetMetadata = {
+      ...mockIris,
+      id: 'mag240m',
+      name: 'MAG240M-LSC Graph Benchmark',
+      modalities: ['graph'],
+      tasks: ['node-classification'],
+      tags: ['graph', 'ogb'],
+    }
+    expect(matchesCategory(graphDataset, 'tabular-time-series')).toBe(true)
+    expect(matchesCategory(graphDataset, 'computer-vision')).toBe(false)
+  })
+
+  it('matches symbolic music datasets to audio-speech category', () => {
+    const midiDataset: DatasetMetadata = {
+      ...mockIris,
+      id: 'lakh-midi',
+      name: 'Lakh MIDI Dataset',
+      modalities: ['other'],
+      tasks: ['symbolic-music-modeling'],
+      tags: ['midi', 'music', 'symbolic-music'],
+    }
+    expect(matchesCategory(midiDataset, 'audio-speech')).toBe(true)
+    expect(matchesCategory(midiDataset, 'natural-language-processing')).toBe(false)
+  })
+
   // 5. Multi-category matching
   it('supports multi-category matching (e.g. computer vision AND benchmark)', () => {
     // CIFAR-10 has modality 'vision' and tag 'benchmark'

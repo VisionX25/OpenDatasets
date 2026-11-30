@@ -246,12 +246,17 @@ export function matchesCategory(
       return modalities.includes('nlp')
 
     case 'audio-speech':
-      return modalities.includes('audio')
+      return (
+        modalities.includes('audio') ||
+        tasks.some((t) => typeof t === 'string' && (t.includes('music') || t.includes('audio') || t.includes('midi'))) ||
+        tags.some((t) => typeof t === 'string' && (t === 'music' || t === 'midi' || t === 'symbolic-music'))
+      )
 
     case 'tabular-time-series':
       return (
         modalities.includes('tabular') ||
-        modalities.includes('time-series')
+        modalities.includes('time-series') ||
+        modalities.includes('graph')
       )
 
     case 'multimodal-generative':
