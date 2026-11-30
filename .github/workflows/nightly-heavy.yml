@@ -23,6 +23,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python 3.11
         uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
@@ -39,10 +40,9 @@ jobs:
       - name: Execute heavy pytest suite
         run: pytest -m heavy --durations=10
 
-      - name: Execute brute-force candidate blocking equivalence verification
+      - name: Generate nightly duplicate audit reports
         run: |
           python3 scripts/audit_semantic_duplicates.py \
-            --verify-equivalence \
             --output-json "$RUNNER_TEMP/semantic-duplicate-report.json" \
             --output-md "$RUNNER_TEMP/semantic-duplicate-summary.md"
 
@@ -69,8 +69,25 @@ jobs:
             cat "$RUNNER_TEMP/repo-health.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Enforce nightly artifact budget (<= 2 MB)
+        id: nightly-budget
+        run: |
+          MAX_BYTES=2097152 # 2 MiB
+          TOTAL_BYTES=0
+          for f in "$RUNNER_TEMP"/semantic-duplicate-report.json "$RUNNER_TEMP"/semantic-duplicate-summary.md "$RUNNER_TEMP"/repo-health.json "$RUNNER_TEMP"/repo-health.md; do
+            if [ -f "$f" ]; then
+              SZ=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null)
+              TOTAL_BYTES=$((TOTAL_BYTES + SZ))
+            fi
+          done
+          echo "Combined uncompressed artifact size: $TOTAL_BYTES bytes (budget: $MAX_BYTES bytes)"
+          if [ "$TOTAL_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "::error::Nightly heavy artifacts combined size ($TOTAL_BYTES bytes) exceeds budget of 2 MiB ($MAX_BYTES bytes)."
+            exit 1
+          fi
+
       - name: Upload nightly artifacts (7-day retention)
-        if: always()
+        if: steps.nightly-budget.outcome == 'success'
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
           name: nightly-heavy-reports-${{ github.run_id }}

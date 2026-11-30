@@ -1,8 +1,9 @@
 name: Publish demo
 
+# Automated deployment on push to main is handled by .github/workflows/ci.yml
+# following full Python validation and frontend quality checks.
+# This workflow is preserved for manual administrative re-deployments.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version-file: .nvmrc
@@ -43,6 +46,8 @@ jobs:
         env:
           DEPLOY_BASE: /${{ github.event.repository.name }}/
       - run: python scripts/prepare_pages.py
+      - name: Strict catalog integrity verification
+        run: python3 scripts/verify_production_catalog.py
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: frontend/dist

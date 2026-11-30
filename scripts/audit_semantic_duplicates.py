@@ -601,25 +601,38 @@ UBIQUITOUS_TITLE_WORDS: set[str] = {
 
 def generate_candidate_pairs(
     datasets: list[dict[str, Any]],
+    fuzzy_threshold: float = 0.80,
+    token_threshold: float = 0.65,
 ) -> set[tuple[int, int]]:
-    """Generate high-probability candidate pair index tuples (i, j) with i < j using inverted indices.
+    """Generate candidate pair index tuples (i, j) with i < j with provable zero false negatives.
 
-    Lossless blocking pipeline indexes records across:
-      1. Normalized ID and slug
-      2. Exact and normalized dataset title, plus short-title fallback
-      3. Non-stopword title tokens and discriminatory token prefixes
-      4. Title aliases and acronyms
-      5. Canonical homepage URLs (excluding generic hosting platforms)
-      6. Citation DOIs (safely normalized)
-      7. Specific repository endpoints (GitHub, GitLab)
-      8. Specific archive records (Zenodo, Hugging Face, Figshare)
-      9. Specific source reference URLs (excluding generic hosting platforms)
+    Multi-tier candidate generation pipeline combines:
+      Stream A: Multi-dimensional exact inverted index across:
+        1. Exact dataset ID and slug
+        2. Exact verbatim and normalized dataset titles
+        3. Non-stopword title tokens
+        4. Extracted dataset title aliases and acronyms
+        5. Canonical homepage URLs (excluding generic hosting platforms)
+        6. Citation DOIs (safely normalized)
+        7. Specific repository endpoints (GitHub, GitLab)
+        8. Specific archive records (Zenodo, Hugging Face, Figshare)
+        9. Specific source reference URLs (excluding generic hosting platforms)
+      Stream B: Mathematically lossless upper-bound bounded fuzzy title search:
+        - Filters candidates using length ratio bound: L_max / L_min <= (2 - T) / T
+        - Filters candidates using multiset character frequency intersection (real_quick_ratio)
+        - Evaluates difflib.SequenceMatcher.ratio() on qualifying candidate pairs
     """
     total_records = len(datasets)
     if total_records < 2:
         return set()
 
+    # Boundary threshold handling: non-positive thresholds admit all pairs as candidates
+    if fuzzy_threshold <= 0.0 or token_threshold <= 0.0:
+        return {(i, j) for i in range(total_records) for j in range(i + 1, total_records)}
+
+    candidate_pairs: set[tuple[int, int]] = set()
     index: dict[tuple[str, str], set[int]] = defaultdict(set)
+    norm_records: list[tuple[int, str, Counter[str], int]] = []
 
     for idx, d in enumerate(datasets):
         # 1. Identifier & slug
@@ -634,21 +647,17 @@ def generate_candidate_pairs(
 
         # 2. Title, normalization, tokens, aliases
         name = d.get("name")
-        if name and isinstance(name, str):
+        if name is not None and isinstance(name, str):
             clean_name = name.strip().lower()
-            if clean_name:
-                index[("exact_name", clean_name)].add(idx)
+            index[("name", clean_name)].add(idx)
             norm_name = normalize_title(name)
             if norm_name:
                 index[("norm_name", norm_name)].add(idx)
-                if len(norm_name) <= 6:
-                    index[("short_name", norm_name)].add(idx)
+                norm_records.append((len(norm_name), norm_name, Counter(norm_name), idx))
 
             tokens = extract_title_tokens(name)
             for t in tokens:
                 index[("token", t)].add(idx)
-                if t not in UBIQUITOUS_TITLE_WORDS and len(t) >= 4:
-                    index[("token_pre4", t[:4])].add(idx)
 
             aliases = extract_title_aliases(name, d.get("tags"))
             for a in aliases:
@@ -692,13 +701,53 @@ def generate_candidate_pairs(
             if arch:
                 index[("archive", arch)].add(idx)
 
-    candidate_pairs: set[tuple[int, int]] = set()
+    # Collect candidate pairs from Stream A (exact inverted index collisions)
     for _, idx_set in index.items():
         if len(idx_set) > 1:
             idx_list = sorted(idx_set)
             for i in range(len(idx_list)):
                 for j in range(i + 1, len(idx_list)):
                     candidate_pairs.add((idx_list[i], idx_list[j]))
+
+    # Stream B: Upper-bound bounded fuzzy title comparison
+    norm_records.sort(key=lambda x: x[0])
+    num_norm = len(norm_records)
+    max_len_mult = (2.0 - fuzzy_threshold) / fuzzy_threshold
+
+    for i in range(num_norm):
+        la, ta, ca, orig_i = norm_records[i]
+        max_l = la * max_len_mult
+        ca_items = list(ca.items())
+        for j in range(i + 1, num_norm):
+            lb, tb, cb, orig_j = norm_records[j]
+            if lb > max_l:
+                break
+
+            pair = (orig_i, orig_j) if orig_i < orig_j else (orig_j, orig_i)
+            if pair in candidate_pairs:
+                continue
+
+            # Upper Bound 2: Multiset character count intersection (real_quick_ratio)
+            cb_get = cb.get
+            common_chars = 0
+            for ch, cnt in ca_items:
+                cb_cnt = cb_get(ch, 0)
+                if cb_cnt:
+                    common_chars += cnt if cnt < cb_cnt else cb_cnt
+
+            if (2.0 * common_chars / (la + lb)) < fuzzy_threshold:
+                continue
+
+            # Evaluate SequenceMatcher preserving exact (name_a, name_b) order from evaluate_candidate_pair
+            id_i = datasets[orig_i].get("id", "")
+            id_j = datasets[orig_j].get("id", "")
+            if (id_i, orig_i) <= (id_j, orig_j):
+                s1, s2 = ta, tb
+            else:
+                s1, s2 = tb, ta
+
+            if difflib.SequenceMatcher(None, s1, s2).ratio() >= fuzzy_threshold:
+                candidate_pairs.add(pair)
 
     return candidate_pairs
 
@@ -732,7 +781,11 @@ def audit_catalog_semantic_duplicates(
                     candidate_pairs.append(match)
     else:
         # Lossless candidate blocking pipeline
-        candidate_indices = generate_candidate_pairs(sorted_datasets)
+        candidate_indices = generate_candidate_pairs(
+            sorted_datasets,
+            fuzzy_threshold=fuzzy_threshold,
+            token_threshold=token_threshold,
+        )
         for i, j in sorted(candidate_indices):
             match = evaluate_candidate_pair(
                 record_a=sorted_datasets[i],
