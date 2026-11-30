@@ -299,8 +299,10 @@ def test_download_strips_auth_on_cross_origin_redirect_and_rejects_evil_host() -
             self.target_redirect = target_redirect
 
         def open(self, req, timeout=20):
+            import urllib.parse
+
             seen_headers.append((req.full_url, req.get_header("Authorization")))
-            if "api.github.com" in req.full_url:
+            if urllib.parse.urlparse(req.full_url).hostname == "api.github.com":
                 return _Resp(302, headers={"Location": self.target_redirect})
             return _Resp(200, b"ZIPDATA")
 
