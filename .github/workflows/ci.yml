@@ -95,6 +95,25 @@ jobs:
           python3 scripts/generate_catalog.py --output /tmp/catalog.2.json --quiet
           diff -u /tmp/catalog.1.json /tmp/catalog.2.json
 
+      - name: Run scientific pre-merge dataset review
+        id: scientific-review
+        if: github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true'
+        run: |
+          set +e
+          python3 scripts/pr_scientific_review.py \
+            --base-sha "${{ github.event.pull_request.base.sha }}" \
+            --head-sha "${{ github.event.pull_request.head.sha }}" \
+            --merge-sha "${{ github.sha }}" \
+            --pr-number "${{ github.event.pull_request.number }}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --output-dir "$RUNNER_TEMP/scientific-review" \
+            --summary-file "$GITHUB_STEP_SUMMARY"
+          REVIEW_EXIT_CODE=$?
+          echo "exit_code=$REVIEW_EXIT_CODE" >> "$GITHUB_OUTPUT"
+          exit $REVIEW_EXIT_CODE
+        continue-on-error: true
+
       - name: Generate dataset audit reports
         id: audits
         if: always() && steps.dataset-changes.outputs.should_audit == 'true'
@@ -106,50 +125,109 @@ jobs:
           exit $AUDIT_EXIT_CODE
         continue-on-error: true
 
-      - name: Enforce audit artifact budget (<= 2 MB)
+      - name: Enforce combined audit artifact budget (<= 2 MB)
         id: audit-budget
         if: always() && steps.dataset-changes.outputs.should_audit == 'true'
         run: |
-          MAX_BYTES=2097152 # 2 MiB
+          MAX_BYTES=2097152 # 2 MiB combined budget
           AUDIT_DIR="$RUNNER_TEMP/audit-reports"
+          REV_DIR="$RUNNER_TEMP/scientific-review"
+          AUDIT_BYTES=0
+          REV_BYTES=0
+
           if [ -d "$AUDIT_DIR" ]; then
-            TOTAL_BYTES=$(find "$AUDIT_DIR" -type f -exec stat -c%s {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')
+            AUDIT_BYTES=$(find "$AUDIT_DIR" -type f -exec stat -c%s {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')
             FILE_COUNT=$(find "$AUDIT_DIR" -type f | wc -l)
-            echo "Audit artifacts in $AUDIT_DIR: $FILE_COUNT files, $TOTAL_BYTES bytes (budget: $MAX_BYTES bytes)"
             if [ "$FILE_COUNT" -eq 0 ]; then
-              echo "::warning::Audit directory exists but contains no artifact files."
-              echo "within_budget=false" >> "$GITHUB_OUTPUT"
-            elif [ "$TOTAL_BYTES" -gt "$MAX_BYTES" ]; then
-              echo "::error::Audit artifacts size ($TOTAL_BYTES bytes) exceeds free-tier budget of 2 MiB ($MAX_BYTES bytes)."
-              rm -rf "$AUDIT_DIR"
+              echo "::error::Audit directory exists but contains no artifact files."
               echo "within_budget=false" >> "$GITHUB_OUTPUT"
               exit 1
-            else
-              echo "within_budget=true" >> "$GITHUB_OUTPUT"
             fi
           else
-            echo "::warning::Audit directory $AUDIT_DIR does not exist."
+            echo "::error::Audit directory $AUDIT_DIR does not exist."
             echo "within_budget=false" >> "$GITHUB_OUTPUT"
+            exit 1
           fi
 
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if [ ! -f "$REV_DIR/pr-scientific-review.json" ] || [ ! -f "$REV_DIR/pr-scientific-review.md" ]; then
+              echo "::error::Required scientific review report files are missing."
+              echo "within_budget=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            if ! python3 -c "import json; json.load(open('$REV_DIR/pr-scientific-review.json', encoding='utf-8'))"; then
+              echo "::error::Scientific review report JSON is malformed."
+              echo "within_budget=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            REV_BYTES=$(find "$REV_DIR" -type f -exec stat -c%s {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')
+          fi
+
+          COMBINED_BYTES=$((AUDIT_BYTES + REV_BYTES))
+          echo "Combined artifact size: $COMBINED_BYTES bytes (audit=$AUDIT_BYTES, review=$REV_BYTES, budget=$MAX_BYTES bytes)"
+          if [ "$COMBINED_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "::error::Combined audit artifacts ($COMBINED_BYTES bytes) exceed 2 MiB budget ($MAX_BYTES bytes)."
+            rm -rf "$AUDIT_DIR" "$REV_DIR"
+            echo "within_budget=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "within_budget=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload scientific review artifact (7-day retention)
+        id: upload-scientific-review
+        if: always() && github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true' && steps.audit-budget.outputs.within_budget == 'true'
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: scientific-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/scientific-review/
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Upload dataset audit artifacts (7-day retention)
+        id: upload-dataset-audits
         if: always() && steps.dataset-changes.outputs.should_audit == 'true' && steps.audit-budget.outputs.within_budget == 'true'
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
           name: dataset-audits-${{ github.run_id }}
           path: ${{ runner.temp }}/audit-reports/
           retention-days: 7
-          if-no-files-found: warn
+          if-no-files-found: error
 
-      - name: Propagate audit execution status
+      - name: Propagate scientific review and audit execution status
         if: always() && steps.dataset-changes.outputs.should_audit == 'true'
         run: |
-          if [ "${{ steps.audits.outputs.exit_code }}" != "0" ]; then
-            echo "::error::Dataset audits or report validation failed with exit code ${{ steps.audits.outputs.exit_code }}."
-            exit "${{ steps.audits.outputs.exit_code }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            REV_OUTCOME="${{ steps.scientific-review.outcome }}"
+            REV_EXIT="${{ steps.scientific-review.outputs.exit_code }}"
+            if [ "$REV_OUTCOME" = "skipped" ] || [ -z "$REV_EXIT" ] || ! echo "$REV_EXIT" | grep -Eq '^[0-9]+$'; then
+              echo "::error::Scientific review was unexpectedly skipped or produced invalid exit code (outcome='$REV_OUTCOME', exit='$REV_EXIT')."
+              exit 1
+            fi
+            if [ "$REV_EXIT" != "0" ]; then
+              echo "::error::Scientific pre-merge review reported blocking findings (exit code $REV_EXIT)."
+              exit "$REV_EXIT"
+            fi
+            if [ "${{ steps.upload-scientific-review.outcome }}" != "success" ]; then
+              echo "::error::Scientific review artifact upload failed."
+              exit 1
+            fi
+          fi
+
+          AUDIT_EXIT="${{ steps.audits.outputs.exit_code }}"
+          if [ -z "$AUDIT_EXIT" ] || ! echo "$AUDIT_EXIT" | grep -Eq '^[0-9]+$'; then
+            echo "::error::Dataset audits produced missing or invalid exit code ('$AUDIT_EXIT')."
+            exit 1
+          fi
+          if [ "$AUDIT_EXIT" != "0" ]; then
+            echo "::error::Dataset audits or report validation failed with exit code $AUDIT_EXIT."
+            exit "$AUDIT_EXIT"
           fi
           if [ "${{ steps.audit-budget.outputs.within_budget }}" != "true" ]; then
-            echo "::error::Audit artifacts failed budget check or no artifacts were produced."
+            echo "::error::Audit artifacts failed combined budget check or no artifacts were produced."
+            exit 1
+          fi
+          if [ "${{ steps.upload-dataset-audits.outcome }}" != "success" ]; then
+            echo "::error::Dataset audit artifact upload failed."
             exit 1
           fi
 
