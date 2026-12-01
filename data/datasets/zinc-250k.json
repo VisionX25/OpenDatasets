@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "id": "zinc-250k",
+  "slug": "zinc-250k",
+  "name": "ZINC-250k Molecular Graph Dataset",
+  "description": "A curated subset of 250,000 drug-like commercially available molecules sampled from the ZINC database, widely used as a standard benchmark for molecular graph generation, property prediction (logP, QED, synthetic accessibility), and graph neural networks.",
+  "homepage_url": "https://zinc.docking.org/",
+  "publisher": {
+    "name": "UCSF Shoichet Lab",
+    "type": "academic",
+    "url": "https://bkslab.org/"
+  },
+  "modalities": [
+    "graph",
+    "tabular"
+  ],
+  "tasks": [
+    "graph-generation",
+    "molecular-property-prediction"
+  ],
+  "tags": [
+    "molecular-graphs",
+    "drug-discovery",
+    "graph-neural-networks",
+    "benchmark"
+  ],
+  "license": {
+    "status": "custom_permissive",
+    "name": "ZINC Database Public Access",
+    "url": "https://zinc.docking.org/about/",
+    "commercial_use": "unknown",
+    "notes": "Publicly accessible for research; commercial redistribution terms are not explicitly specified as a standard SPDX license."
+  },
+  "source_references": [
+    {
+      "title": "ZINC Database",
+      "url": "https://zinc.docking.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "Automatic Chemical Design Using a Data-Driven Continuous Representation of Molecules (ACS Central Science 2018)",
+      "url": "https://doi.org/10.1021/acscentsci.7b00572",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against ZINC database and Gomez-Bombarelli et al. (2018)."
+  },
+  "size": {
+    "amount": 0.04,
+    "unit": "GB",
+    "file_formats": [
+      "csv",
+      "sdf"
+    ],
+    "status": "estimated",
+    "notes": "SMILES and molecular graph representations for 250k molecules."
+  },
+  "sample_count": {
+    "total": 249455,
+    "unit": "molecules",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2016-10-01"
+  },
+  "citation": {
+    "paper_title": "Automatic Chemical Design Using a Data-Driven Continuous Representation of Molecules",
+    "doi": "10.1021/acscentsci.7b00572",
+    "authors": [
+      "Rafael Gomez-Bombarelli",
+      "Jennifer N. Wei",
+      "David Duvenaud",
+      "Jose Miguel Hernandez-Lobato",
+      "Benjamin Sanchez-Lengeling",
+      "Dennis Sheberla",
+      "Jorge Aguilera-Iparraguirre",
+      "Timothy D. Hirzel",
+      "Ryan P. Adams",
+      "Alan Aspuru-Guzik"
+    ]
+  }
+}

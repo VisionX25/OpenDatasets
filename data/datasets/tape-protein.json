@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "id": "tape-protein",
+  "slug": "tape-protein",
+  "name": "TAPE: Tasks Assessing Protein Embeddings",
+  "description": "A standardized suite of five biologically relevant semi-supervised learning tasks for protein sequence representation learning: secondary structure prediction, contact prediction, remote homology detection, fluorescence landscape, and stability landscape.",
+  "homepage_url": "https://github.com/songlab-cal/tape",
+  "publisher": {
+    "name": "UC Berkeley Song Lab",
+    "type": "academic",
+    "url": "https://github.com/songlab-cal/tape"
+  },
+  "modalities": [
+    "tabular",
+    "nlp"
+  ],
+  "languages": [
+    "en"
+  ],
+  "tasks": [
+    "classification",
+    "regression",
+    "protein-structure-prediction"
+  ],
+  "tags": [
+    "protein",
+    "bioinformatics",
+    "scientific-ml",
+    "benchmark"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "BSD 3-Clause License",
+    "spdx_id": "BSD-3-Clause",
+    "url": "https://github.com/songlab-cal/tape/blob/master/LICENSE",
+    "commercial_use": "allowed",
+    "notes": "Released under BSD-3-Clause License."
+  },
+  "source_references": [
+    {
+      "title": "TAPE GitHub Repository",
+      "url": "https://github.com/songlab-cal/tape",
+      "type": "repository"
+    },
+    {
+      "title": "Evaluating Protein Transfer Learning with TAPE (NeurIPS 2019)",
+      "url": "https://arxiv.org/abs/1906.08230",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against Rao et al. (NeurIPS 2019)."
+  },
+  "size": {
+    "amount": 2.5,
+    "unit": "GB",
+    "file_formats": [
+      "lmdb",
+      "json"
+    ],
+    "status": "estimated",
+    "notes": "Downstream task datasets in LMDB/JSON format."
+  },
+  "sample_count": {
+    "total": 5,
+    "unit": "records",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2019-06-19"
+  },
+  "citation": {
+    "paper_title": "Evaluating Protein Transfer Learning with TAPE",
+    "paper_url": "https://arxiv.org/abs/1906.08230",
+    "authors": [
+      "Roshan Rao",
+      "Nicholas Bhattacharya",
+      "Neil Thomas",
+      "Yan Duan",
+      "Xi Chen",
+      "John Canny",
+      "Pieter Abbeel",
+      "Yun S. Song"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "id": "flickr-graph",
+  "slug": "flickr-graph",
+  "name": "Flickr Image Relationship Graph (GraphSAINT)",
+  "description": "A benchmark inductive graph dataset of 89,250 images from Flickr connected by 899,756 edges representing shared metadata properties (location, gallery, tags), with 500-dimensional bag-of-words features and 7-class classification labels.",
+  "homepage_url": "https://github.com/GraphSAINT/GraphSAINT",
+  "publisher": {
+    "name": "USC / GraphSAINT",
+    "type": "academic",
+    "url": "https://github.com/GraphSAINT/GraphSAINT"
+  },
+  "modalities": [
+    "graph",
+    "tabular"
+  ],
+  "tasks": [
+    "node-classification"
+  ],
+  "tags": [
+    "inductive-learning",
+    "graph-neural-networks",
+    "benchmark"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://github.com/GraphSAINT/GraphSAINT/blob/master/LICENSE",
+    "commercial_use": "allowed",
+    "notes": "GraphSAINT repository is MIT licensed; underlying image metadata derives from Flickr."
+  },
+  "source_references": [
+    {
+      "title": "GraphSAINT Repository",
+      "url": "https://github.com/GraphSAINT/GraphSAINT",
+      "type": "repository"
+    },
+    {
+      "title": "GraphSAINT: Graph Sampling Based Inductive Learning Method (ICLR 2020)",
+      "url": "https://arxiv.org/abs/1907.04931",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against GraphSAINT ICLR 2020 paper."
+  },
+  "size": {
+    "amount": 0.25,
+    "unit": "GB",
+    "file_formats": [
+      "npz",
+      "json"
+    ],
+    "status": "estimated",
+    "notes": "Adjacency matrix, node features, and split masks."
+  },
+  "sample_count": {
+    "total": 89250,
+    "unit": "nodes",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2019-07-11"
+  },
+  "citation": {
+    "paper_title": "GraphSAINT: Graph Sampling Based Inductive Learning Method",
+    "paper_url": "https://arxiv.org/abs/1907.04931",
+    "authors": [
+      "Hanqing Zeng",
+      "Hongkuan Zhou",
+      "Ajitesh Srivastava",
+      "Rajgopal Kannan",
+      "Viktor Prasanna"
+    ]
+  }
+}
