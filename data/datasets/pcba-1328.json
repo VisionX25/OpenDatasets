@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "pcba-1328",
+  "slug": "pcba-1328",
+  "name": "PCBA: PubChem BioAssay Molecular Benchmark (MoleculeNet)",
+  "description": "A multi-task molecular property prediction dataset from MoleculeNet containing 437,929 molecules evaluated across 128 biological assays curated from PubChem BioAssay.",
+  "homepage_url": "https://moleculenet.org/datasets-1",
+  "publisher": {
+    "name": "Stanford / MoleculeNet",
+    "type": "academic",
+    "url": "https://moleculenet.org/"
+  },
+  "modalities": [
+    "graph",
+    "tabular"
+  ],
+  "tasks": [
+    "molecular-property-prediction",
+    "classification"
+  ],
+  "tags": [
+    "molecular-graphs",
+    "bioactivity",
+    "drug-discovery",
+    "benchmark"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "PubChem Public Domain / MoleculeNet",
+    "url": "https://moleculenet.org/datasets-1",
+    "commercial_use": "unknown",
+    "notes": "Curated from NCBI PubChem BioAssay for molecular ML benchmarking."
+  },
+  "source_references": [
+    {
+      "title": "MoleculeNet Datasets Page",
+      "url": "https://moleculenet.org/datasets-1",
+      "type": "official_website"
+    },
+    {
+      "title": "MoleculeNet: A Benchmark for Molecular Machine Learning (Chemical Science 2018)",
+      "url": "https://arxiv.org/abs/1703.00564",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-02",
+    "notes": "Verified against Wu et al. (Chemical Science 2018)."
+  },
+  "size": {
+    "amount": 0.15,
+    "unit": "GB",
+    "file_formats": [
+      "csv"
+    ],
+    "status": "estimated",
+    "notes": "SMILES strings and 128 binary assay labels."
+  },
+  "sample_count": {
+    "total": 437929,
+    "unit": "molecules",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2017-03-02"
+  },
+  "citation": {
+    "paper_title": "MoleculeNet: A Benchmark for Molecular Machine Learning",
+    "paper_url": "https://arxiv.org/abs/1703.00564",
+    "authors": [
+      "Zhenqin Wu",
+      "Bharath Ramsundar",
+      "Evan N. Feinberg",
+      "Joseph Gomes",
+      "Caleb Geniesse",
+      "Aneesh S. Pappu",
+      "Karl Leswing",
+      "Vijay Pande"
+    ]
+  }
+}

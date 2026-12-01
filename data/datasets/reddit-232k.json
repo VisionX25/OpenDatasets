@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "id": "reddit-232k",
+  "slug": "reddit-232k",
+  "name": "Reddit Post-to-Community Graph (GraphSAGE)",
+  "description": "A standard inductive graph learning benchmark of 232,965 Reddit posts (nodes) connected by 11,606,919 edges when the same user comments on both posts, classified into 41 subreddit communities.",
+  "homepage_url": "https://snap.stanford.edu/graphsage/",
+  "publisher": {
+    "name": "Stanford SNAP (GraphSAGE)",
+    "type": "academic",
+    "url": "https://snap.stanford.edu/graphsage/"
+  },
+  "modalities": [
+    "graph",
+    "tabular"
+  ],
+  "tasks": [
+    "node-classification"
+  ],
+  "tags": [
+    "graph-neural-networks",
+    "inductive-learning",
+    "social-network",
+    "benchmark"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Benchmark",
+    "url": "https://snap.stanford.edu/graphsage/",
+    "commercial_use": "unknown",
+    "notes": "Derived from public Reddit posts for academic graph representation learning."
+  },
+  "source_references": [
+    {
+      "title": "Stanford GraphSAGE Page",
+      "url": "https://snap.stanford.edu/graphsage/",
+      "type": "official_website"
+    },
+    {
+      "title": "Inductive Representation Learning on Large Graphs (NeurIPS 2017)",
+      "url": "https://arxiv.org/abs/1706.02216",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-02",
+    "notes": "Verified against Hamilton et al. (NeurIPS 2017)."
+  },
+  "size": {
+    "amount": 1.1,
+    "unit": "GB",
+    "file_formats": [
+      "npz",
+      "json"
+    ],
+    "status": "estimated",
+    "notes": "Graph adjacency, 602-dim node features, and community labels."
+  },
+  "sample_count": {
+    "total": 232965,
+    "unit": "nodes",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2017-06-07"
+  },
+  "citation": {
+    "paper_title": "Inductive Representation Learning on Large Graphs",
+    "paper_url": "https://arxiv.org/abs/1706.02216",
+    "authors": [
+      "William L. Hamilton",
+      "Rex Ying",
+      "Jure Leskovec"
+    ]
+  }
+}

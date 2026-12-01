@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "id": "chembl",
+  "slug": "chembl",
+  "name": "ChEMBL Bioactive Molecule Database",
+  "description": "A manually curated database of bioactive molecules with drug-like properties maintained by EMBL-EBI, linking 2.4 million chemical compounds to biological targets, bioactivity measurements, and clinical candidates.",
+  "homepage_url": "https://www.ebi.ac.uk/chembl/",
+  "publisher": {
+    "name": "EMBL-EBI",
+    "type": "academic",
+    "url": "https://www.ebi.ac.uk/"
+  },
+  "modalities": [
+    "tabular",
+    "graph"
+  ],
+  "tasks": [
+    "molecular-property-prediction",
+    "regression"
+  ],
+  "tags": [
+    "drug-discovery",
+    "bioinformatics",
+    "chemoinformatics",
+    "bioactivity"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 Unported",
+    "spdx_id": "CC-BY-SA-3.0",
+    "url": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+    "commercial_use": "allowed",
+    "notes": "Released by EMBL-EBI under CC-BY-SA-3.0."
+  },
+  "source_references": [
+    {
+      "title": "EMBL-EBI ChEMBL Portal",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "type": "official_website"
+    },
+    {
+      "title": "The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods (NAR 2024)",
+      "url": "https://doi.org/10.1093/nar/gkad1004",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-02",
+    "notes": "Verified against EMBL-EBI ChEMBL and Zdrazil et al. (NAR 2024)."
+  },
+  "size": {
+    "amount": 25.0,
+    "unit": "GB",
+    "file_formats": [
+      "sqlite",
+      "sdf",
+      "tsv"
+    ],
+    "status": "estimated",
+    "notes": "SQLite and SDF database releases."
+  },
+  "sample_count": {
+    "total": 2400000,
+    "unit": "molecules",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2024-01-05"
+  },
+  "citation": {
+    "paper_title": "The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods",
+    "doi": "10.1093/nar/gkad1004",
+    "authors": [
+      "Barbara Zdrazil",
+      "Eloy Felix",
+      "Fiona Hunter",
+      "Emma J. Manners",
+      "James Blackshaw",
+      "Syed Corbett",
+      "Marleen de Veij",
+      "Harris Ioannidis",
+      "David Mendez Lopez",
+      "Juan F. Mosquera",
+      "et al."
+    ]
+  }
+}
