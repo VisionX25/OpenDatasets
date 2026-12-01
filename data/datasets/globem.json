@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "id": "globem",
+  "slug": "globem",
+  "name": "GLOBEM: Longitudinal Passive Mobile & Wearable Sensing Dataset",
+  "description": "A multi-year longitudinal human behavior sensing dataset collected from 497 unique participants (705 person-years) across four university cohorts, combining smartphone and Fitbit wearable sensor streams with mental health and behavior surveys.",
+  "homepage_url": "https://physionet.org/content/globem/1.1/",
+  "publisher": {
+    "name": "University of Washington / PhysioNet",
+    "type": "academic",
+    "url": "https://physionet.org/"
+  },
+  "modalities": [
+    "time-series",
+    "sensor",
+    "tabular"
+  ],
+  "tasks": [
+    "classification",
+    "behavior-modeling"
+  ],
+  "tags": [
+    "wearables",
+    "mobile-sensing",
+    "mental-health",
+    "longitudinal",
+    "benchmark"
+  ],
+  "license": {
+    "status": "custom_permissive",
+    "name": "PhysioNet Credentialed Health Data License 1.5.0",
+    "url": "https://physionet.org/content/globem/1.1/",
+    "commercial_use": "forbidden",
+    "notes": "Credentialed access on PhysioNet under PhysioNet Credentialed Health Data License 1.5.0 (non-commercial research)."
+  },
+  "source_references": [
+    {
+      "title": "PhysioNet GLOBEM v1.1 Page",
+      "url": "https://physionet.org/content/globem/1.1/",
+      "type": "official_website"
+    },
+    {
+      "title": "GLOBEM: Cross-Dataset Generalization of Longitudinal Human Behavior Modeling (NeurIPS 2022)",
+      "url": "https://arxiv.org/abs/2211.02733",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against PhysioNet GLOBEM v1.1 and Xu et al. (NeurIPS 2022)."
+  },
+  "size": {
+    "amount": 2.5,
+    "unit": "GB",
+    "file_formats": [
+      "csv"
+    ],
+    "status": "estimated",
+    "notes": "Multi-year daily/hourly feature tables."
+  },
+  "sample_count": {
+    "total": 497,
+    "unit": "subjects",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2022-11-05"
+  },
+  "citation": {
+    "paper_title": "GLOBEM: Cross-Dataset Generalization of Longitudinal Human Behavior Modeling",
+    "paper_url": "https://arxiv.org/abs/2211.02733",
+    "authors": [
+      "Xuhai Xu",
+      "Xin Liu",
+      "Han Zhang",
+      "Weichen Wang",
+      "Subigya Nepal",
+      "Yasaman Sefidgar",
+      "Woosuk Seo",
+      "Kevin S. Kuehn",
+      "Jeremy F. Huckins",
+      "Margaret E. Morris",
+      "et al."
+    ]
+  }
+}

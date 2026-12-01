@@ -116,13 +116,13 @@ def test_audit_catalog_taxonomy() -> None:
     """Verify full audit over the authoritative catalog files."""
     report = audit_catalog_taxonomy()
     assert report["total_datasets"] == 925
-    assert report["unique_raw_tasks"] == 712
+    assert report["unique_raw_tasks"] == 714
     assert report["covered_raw_tasks"] == 692
     assert report["unresolved_raw_tasks"] == 12
-    assert report["task_coverage_ratio"] == 692 / 712
+    assert report["task_coverage_ratio"] == 692 / 714
     assert report["canonical_families_count"] == len(FAMILY_TO_TASKS)
     assert report["active_canonical_families"] == len(FAMILY_TO_TASKS)
-    assert report["unique_raw_tags"] == 2023
+    assert report["unique_raw_tags"] == 2024
     assert report["normalized_synonyms_count"] == len(TAG_SYNONYMS)
 
 
