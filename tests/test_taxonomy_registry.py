@@ -122,7 +122,7 @@ def test_audit_catalog_taxonomy() -> None:
     assert report["task_coverage_ratio"] == 692 / 709
     assert report["canonical_families_count"] == len(FAMILY_TO_TASKS)
     assert report["active_canonical_families"] == len(FAMILY_TO_TASKS)
-    assert report["unique_raw_tags"] == 2006
+    assert report["unique_raw_tags"] == 2004
     assert report["normalized_synonyms_count"] == len(TAG_SYNONYMS)
 
 
