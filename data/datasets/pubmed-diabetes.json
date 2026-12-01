@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "id": "pubmed-diabetes",
+  "slug": "pubmed-diabetes",
+  "name": "PubMed Diabetes Citation Network (Planetoid)",
+  "description": "A canonical scientific citation network of 19,717 diabetes-related publications from PubMed classified into three classes, with 44,338 citation links and 500-dimensional TF-IDF weighted word vectors.",
+  "homepage_url": "https://linqs.org/datasets/#pubmed-diabetes",
+  "publisher": {
+    "name": "LINQS / UCSC",
+    "type": "academic",
+    "url": "https://linqs.org/"
+  },
+  "modalities": [
+    "graph",
+    "nlp"
+  ],
+  "languages": [
+    "en"
+  ],
+  "tasks": [
+    "node-classification",
+    "link-prediction"
+  ],
+  "tags": [
+    "citation-network",
+    "graph-neural-networks",
+    "semi-supervised-learning",
+    "benchmark"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Benchmark",
+    "url": "https://linqs.org/datasets/#pubmed-diabetes",
+    "commercial_use": "unknown",
+    "notes": "Distributed for academic research without an explicit SPDX license."
+  },
+  "source_references": [
+    {
+      "title": "LINQS PubMed Diabetes Dataset",
+      "url": "https://linqs.org/datasets/#pubmed-diabetes",
+      "type": "official_website"
+    },
+    {
+      "title": "Query-driven Active Surveying for Collective Classification (MLG 2012)",
+      "url": "https://linqs.org/publications/#id:namata-mlg12",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against LINQS and Planetoid (Yang et al., ICML 2016)."
+  },
+  "size": {
+    "amount": 0.02,
+    "unit": "GB",
+    "file_formats": [
+      "txt",
+      "npz"
+    ],
+    "status": "estimated",
+    "notes": "Sparse citation graph and TF-IDF node features."
+  },
+  "sample_count": {
+    "total": 19717,
+    "unit": "nodes",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2012-06-01"
+  },
+  "citation": {
+    "paper_title": "Query-driven Active Surveying for Collective Classification",
+    "authors": [
+      "Galileo Namata",
+      "Ben London",
+      "Lise Getoor",
+      "Bert Huang"
+    ]
+  }
+}
