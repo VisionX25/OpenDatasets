@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "id": "weatherbench2",
+  "slug": "weatherbench2",
+  "name": "WeatherBench 2 Global Weather Forecasting Benchmark",
+  "description": "An updated, cloud-optimized benchmark framework and ERA5-based evaluation dataset for medium-range global data-driven weather forecasting models, providing standardized Zarr archives and baseline model outputs.",
+  "homepage_url": "https://github.com/google-research/weatherbench2",
+  "publisher": {
+    "name": "Google Research",
+    "type": "industry",
+    "url": "https://research.google/"
+  },
+  "modalities": [
+    "time-series",
+    "tabular"
+  ],
+  "tasks": [
+    "forecasting",
+    "weather-forecasting"
+  ],
+  "tags": [
+    "climate",
+    "weather-forecasting",
+    "era5",
+    "scientific-ml",
+    "benchmark"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Apache-2.0 (Code) / Copernicus ERA5 (Data)",
+    "url": "https://github.com/google-research/weatherbench2/blob/main/LICENSE",
+    "commercial_use": "unknown",
+    "notes": "Benchmark code is Apache-2.0; underlying ERA5 reanalysis data is governed by the Copernicus Products License."
+  },
+  "source_references": [
+    {
+      "title": "WeatherBench 2 Repository",
+      "url": "https://github.com/google-research/weatherbench2",
+      "type": "repository"
+    },
+    {
+      "title": "WeatherBench 2: A Benchmark for the Next Generation of Data-Driven Global Weather Models (JAMES 2024)",
+      "url": "https://arxiv.org/abs/2308.15560",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against Google Research WeatherBench 2 repository and paper."
+  },
+  "size": {
+    "amount": 500.0,
+    "unit": "GB",
+    "file_formats": [
+      "zarr"
+    ],
+    "status": "estimated",
+    "notes": "Cloud-hosted Zarr archives at multiple spatial resolutions."
+  },
+  "sample_count": {
+    "total": 40,
+    "unit": "years",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2023-08-29"
+  },
+  "citation": {
+    "paper_title": "WeatherBench 2: A Benchmark for the Next Generation of Data-Driven Global Weather Models",
+    "paper_url": "https://arxiv.org/abs/2308.15560",
+    "authors": [
+      "Stephan Rasp",
+      "Stephan Hoyer",
+      "Alexander Merose",
+      "Ian Langmore",
+      "Peter Battaglia",
+      "Tyler Russel",
+      "Alvaro Sanchez-Gonzalez",
+      "Vivian Yang",
+      "Rob Carver",
+      "Shreya Agrawal",
+      "Matthew Chantry",
+      "Zied Ben Bouallegue",
+      "Peter Dueben",
+      "Carla Bromberg",
+      "Jared Sisk",
+      "Luke Barrington",
+      "Aaron Bell",
+      "Fei Sha"
+    ]
+  }
+}

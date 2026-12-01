@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "id": "citeseer",
+  "slug": "citeseer",
+  "name": "CiteSeer Citation Network (Planetoid)",
+  "description": "A canonical scientific publication citation network consisting of 3,327 computer science papers classified into six classes with 4,732 citation links and 3,703-dimensional bag-of-words node features, widely used for semi-supervised node classification.",
+  "homepage_url": "https://linqs.org/datasets/#citeseer-doc-classification",
+  "publisher": {
+    "name": "LINQS / UCSC",
+    "type": "academic",
+    "url": "https://linqs.org/"
+  },
+  "modalities": [
+    "graph",
+    "nlp"
+  ],
+  "languages": [
+    "en"
+  ],
+  "tasks": [
+    "node-classification",
+    "link-prediction"
+  ],
+  "tags": [
+    "citation-network",
+    "graph-neural-networks",
+    "semi-supervised-learning",
+    "benchmark"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Benchmark",
+    "url": "https://linqs.org/datasets/#citeseer-doc-classification",
+    "commercial_use": "unknown",
+    "notes": "Distributed for academic research without an explicit SPDX license."
+  },
+  "source_references": [
+    {
+      "title": "LINQS CiteSeer Dataset",
+      "url": "https://linqs.org/datasets/#citeseer-doc-classification",
+      "type": "official_website"
+    },
+    {
+      "title": "Revisiting Semi-Supervised Learning with Graph Embeddings (ICML 2016)",
+      "url": "https://arxiv.org/abs/1603.08861",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against LINQS and Planetoid (Yang et al., ICML 2016)."
+  },
+  "size": {
+    "amount": 0.005,
+    "unit": "GB",
+    "file_formats": [
+      "txt",
+      "npz"
+    ],
+    "status": "estimated",
+    "notes": "Compact sparse citation graph and bag-of-words features."
+  },
+  "sample_count": {
+    "total": 3327,
+    "unit": "nodes",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2016-03-29"
+  },
+  "citation": {
+    "paper_title": "Revisiting Semi-Supervised Learning with Graph Embeddings",
+    "paper_url": "https://arxiv.org/abs/1603.08861",
+    "authors": [
+      "Zhilin Yang",
+      "William W. Cohen",
+      "Ruslan Salakhutdinov"
+    ]
+  }
+}

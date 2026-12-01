@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "devign",
+  "slug": "devign",
+  "name": "Devign Software Vulnerability Detection Dataset",
+  "description": "A real-world C/C++ function-level software vulnerability detection dataset extracted from open-source repositories (FFmpeg and QEMU), manually labeled for security vulnerability presence.",
+  "homepage_url": "https://sites.google.com/view/devign",
+  "publisher": {
+    "name": "Nanyang Technological University",
+    "type": "academic",
+    "url": "https://sites.google.com/view/devign"
+  },
+  "modalities": [
+    "nlp",
+    "graph"
+  ],
+  "languages": [
+    "en"
+  ],
+  "tasks": [
+    "classification",
+    "vulnerability-detection"
+  ],
+  "tags": [
+    "software-engineering",
+    "cybersecurity",
+    "vulnerability-detection",
+    "source-code"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Dataset",
+    "url": "https://sites.google.com/view/devign",
+    "commercial_use": "unknown",
+    "notes": "Derived from open-source C repositories (FFmpeg, QEMU) for academic vulnerability research."
+  },
+  "source_references": [
+    {
+      "title": "Devign Project Page",
+      "url": "https://sites.google.com/view/devign",
+      "type": "official_website"
+    },
+    {
+      "title": "Devign: Effective Vulnerability Identification by Learning Comprehensive Program Semantics via Graph Neural Networks (NeurIPS 2019)",
+      "url": "https://arxiv.org/abs/1909.03496",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against Zhou et al. (NeurIPS 2019)."
+  },
+  "size": {
+    "amount": 0.05,
+    "unit": "GB",
+    "file_formats": [
+      "json"
+    ],
+    "status": "estimated",
+    "notes": "Function source code and labels in JSON format."
+  },
+  "sample_count": {
+    "total": 27318,
+    "unit": "functions",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2019-09-08"
+  },
+  "citation": {
+    "paper_title": "Devign: Effective Vulnerability Identification by Learning Comprehensive Program Semantics via Graph Neural Networks",
+    "paper_url": "https://arxiv.org/abs/1909.03496",
+    "authors": [
+      "Yaqin Zhou",
+      "Shangqing Liu",
+      "Jingkai Siow",
+      "Xiaoning Du",
+      "Yang Liu"
+    ]
+  }
+}

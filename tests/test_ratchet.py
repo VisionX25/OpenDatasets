@@ -116,8 +116,8 @@ def test_scenario_a_unchanged_legacy_catalog_passes_ratchet() -> None:
         strict=False,
         return_findings=True,
     )
-    assert total == 875
-    assert passed == 875
+    assert total == 900
+    assert passed == 900
     assert metrics["fatal_errors"] == 0
     assert metrics["blocking_findings"] == 0
     with open(DEFAULT_BASELINE_PATH, "r", encoding="utf-8") as f:
