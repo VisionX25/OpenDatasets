@@ -4,7 +4,7 @@
 
 The OpenDatasets Repository Health Monitoring system provides automated, offline-first, reproducible measurements of repository integrity, catalog metadata completeness, licensing consistency, sample-count partition hygiene, taxonomy health, formatting compliance, generated artifact storage, automated test performance, and CI automation posture.
 
-This tool was established in **Phase 0** of the OpenDatasets Infrastructure Improvement Roadmap ([Parent Issue #65](https://github.com/VisionX25/OpenDatasets/issues/65), [Phase 0 Tracking Issue #66](https://github.com/VisionX25/OpenDatasets/issues/66)).
+This tool was established in **Phase 0** of the OpenDatasets Infrastructure Improvement Roadmap ([Parent Issue #65](https://github.com/VisionXAIOrg/OpenDatasets/issues/65), [Phase 0 Tracking Issue #66](https://github.com/VisionXAIOrg/OpenDatasets/issues/66)).
 
 ---
 

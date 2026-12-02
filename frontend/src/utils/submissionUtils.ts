@@ -110,7 +110,7 @@ export function buildGitHubIssueUrl(
     data.notes.trim() || 'None provided',
   ].join('\n')
 
-  const baseUrl = 'https://github.com/VisionX25/OpenDatasets/issues/new'
+  const baseUrl = 'https://github.com/VisionXAIOrg/OpenDatasets/issues/new'
 
   const fullParams = new URLSearchParams()
   fullParams.set('template', 'dataset_suggestion.yml')

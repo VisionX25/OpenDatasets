@@ -1,20 +1,20 @@
 # OpenDatasets
 
-[![CI](https://github.com/VisionX25/OpenDatasets/actions/workflows/ci.yml/badge.svg)](https://github.com/VisionX25/OpenDatasets/actions/workflows/ci.yml)
+[![CI](https://github.com/VisionXAIOrg/OpenDatasets/actions/workflows/ci.yml/badge.svg)](https://github.com/VisionXAIOrg/OpenDatasets/actions/workflows/ci.yml)
 
 An open-source catalog for discovering machine learning datasets and inspecting their structured metadata, source references, and access conditions.
 
 ## Project Overview
 
-OpenDatasets is an academic, open-source initiative by [VisionX25](https://github.com/VisionX25) built for researchers, machine learning engineers, data scientists, and students. The platform provides clean, standardized dataset metadata across multiple modalities with documented access terms and authoritative citations.
+OpenDatasets is an academic, open-source initiative by [VisionXAI](https://github.com/VisionXAIOrg) built for researchers, machine learning engineers, data scientists, and students. The platform provides clean, standardized dataset metadata across multiple modalities with documented access terms and authoritative citations.
 
-The catalog currently provides **700 curated research dataset metadata records** across six core machine learning domains (expanding upon the historical 600-dataset milestone established in November 2026). Users can explore records, search and filter facets, compare datasets side-by-side within categories, save datasets locally, and export academic citations.
+The catalog currently provides **900 curated research dataset metadata records** across six core machine learning domains (expanding upon the historical 600-dataset milestone established in November 2026). Users can explore records, search and filter facets, compare datasets side-by-side within categories, save datasets locally, and export academic citations.
 
 > **Note on Data Hosting**: OpenDatasets catalogs structured metadata and links to original publishers and papers. It does not host or redistribute the underlying binary data files.
 
-**Quick Links:** [Explore Datasets](https://visionx25.github.io/OpenDatasets/explore) · [Contribute](CONTRIBUTING.md) · [Suggest a Dataset](https://github.com/VisionX25/OpenDatasets/issues/new?template=dataset_suggestion.yml) · [Report an Issue](https://github.com/VisionX25/OpenDatasets/issues/new/choose) · [Roadmap](ROADMAP.md)
+**Quick Links:** [Explore Datasets](https://visionxaiorg.github.io/OpenDatasets/explore) · [Contribute](CONTRIBUTING.md) · [Suggest a Dataset](https://github.com/VisionXAIOrg/OpenDatasets/issues/new?template=dataset_suggestion.yml) · [Report an Issue](https://github.com/VisionXAIOrg/OpenDatasets/issues/new/choose) · [Roadmap](ROADMAP.md)
 
-**[Open the Live Application](https://visionx25.github.io/OpenDatasets/)**
+**[Open the Live Application](https://visionxaiorg.github.io/OpenDatasets/)**
 
 ---
 

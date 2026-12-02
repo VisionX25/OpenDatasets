@@ -49,9 +49,9 @@ run for the actual deployed result; build success alone is insufficient.
 
 ## Verified deployment
 
-Live demo: https://visionx25.github.io/OpenDatasets/
+New canonical Pages URL (post-rename deployment verification pending): https://visionxaiorg.github.io/OpenDatasets/
 
-First successful run: https://github.com/VisionX25/OpenDatasets/actions/runs/40918880920
+First successful run: https://github.com/VisionXAIOrg/OpenDatasets/actions/runs/40918880920
 
 Verified home, category, MNIST search (two results), keyboard detail activation,
 canonical direct entry and reload, legacy entry with query preservation, and the
