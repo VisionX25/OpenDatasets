@@ -74,7 +74,7 @@ export const Header: React.FC = () => {
           {/* External links & actions */}
           <div className="hidden md:flex items-center gap-3">
             <a
-              href="https://github.com/VisionX25/OpenDatasets"
+              href="https://github.com/VisionXAIOrg/OpenDatasets"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub Repository"
@@ -137,13 +137,13 @@ export const Header: React.FC = () => {
           </NavLink>
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
             <a
-              href="https://github.com/VisionX25/OpenDatasets"
+              href="https://github.com/VisionXAIOrg/OpenDatasets"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700"
             >
               <GithubIcon className="w-4 h-4" />
-              <span>VisionX25 / OpenDatasets</span>
+              <span>VisionXAI / OpenDatasets</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
             </a>
           </div>

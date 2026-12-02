@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <a
-                  href="https://github.com/VisionX25/OpenDatasets/blob/main/CONTRIBUTING.md"
+                  href="https://github.com/VisionXAIOrg/OpenDatasets/blob/main/CONTRIBUTING.md"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <a
-                  href="https://github.com/VisionX25/OpenDatasets/issues"
+                  href="https://github.com/VisionXAIOrg/OpenDatasets/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
@@ -89,7 +89,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href="https://github.com/VisionX25/OpenDatasets"
+                  href="https://github.com/VisionXAIOrg/OpenDatasets"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
@@ -113,12 +113,12 @@ export const Footer: React.FC = () => {
                 <div>
                   Maintained under{' '}
                   <a
-                    href="https://github.com/VisionX25"
+                    href="https://github.com/VisionXAIOrg"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                   >
-                    VisionX25
+                    VisionXAI
                   </a>
                 </div>
               </li>
@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-4">
-          <p>© 2026 VisionX25. Application code: MIT. Dataset licenses vary.</p>
+          <p>© 2026 VisionXAI. Application code: MIT. Dataset licenses vary.</p>
           <p className="inline-flex items-center gap-1">
             Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for the Machine Learning community
           </p>

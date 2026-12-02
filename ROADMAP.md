@@ -55,6 +55,6 @@ This roadmap clearly separates delivered and verified features from planned futu
 ## Proposing Improvements
 
 To suggest new features, report an issue, or propose a dataset, please visit:
-- [Suggest a Dataset](https://github.com/VisionX25/OpenDatasets/issues/new?template=dataset_suggestion.yml)
-- [Open an Issue](https://github.com/VisionX25/OpenDatasets/issues/new/choose)
+- [Suggest a Dataset](https://github.com/VisionXAIOrg/OpenDatasets/issues/new?template=dataset_suggestion.yml)
+- [Open an Issue](https://github.com/VisionXAIOrg/OpenDatasets/issues/new/choose)
 - [Contribution Guidelines](CONTRIBUTING.md)
