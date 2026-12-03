@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "bindingdb",
+  "slug": "bindingdb",
+  "name": "BindingDB: Measured Protein-Ligand Binding Affinities",
+  "description": "A public, web-accessible database of measured binding affinities focusing on the interactions of proteins considered to be drug targets with small, drug-like molecules, containing over 2.8 million binding data points.",
+  "homepage_url": "https://www.bindingdb.org/",
+  "publisher": {
+    "name": "UC San Diego Skaggs School of Pharmacy",
+    "type": "academic",
+    "url": "https://www.bindingdb.org/"
+  },
+  "modalities": [
+    "tabular",
+    "graph"
+  ],
+  "tasks": [
+    "regression",
+    "molecular-property-prediction"
+  ],
+  "tags": [
+    "drug-discovery",
+    "binding-affinity",
+    "bioinformatics",
+    "chemoinformatics"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "Mixed: CC-BY-3.0 (BindingDB-curated) and CC-BY-SA-3.0 (ChEMBL imports)",
+    "spdx_id": "CC-BY-3.0",
+    "url": "https://www.bindingdb.org/rwd/bind/chemsearch/marvin/Download.jsp",
+    "commercial_use": "allowed",
+    "notes": "BindingDB-curated records are CC-BY-3.0; ChEMBL-imported records carry CC-BY-SA-3.0 (mixed licensing obligations across subsets)."
+  },
+  "source_references": [
+    {
+      "title": "BindingDB Portal",
+      "url": "https://www.bindingdb.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "BindingDB in 2015: A public database for medicinal chemistry, computational chemistry and systems pharmacology (NAR 2016)",
+      "url": "https://doi.org/10.1093/nar/gkv1072",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-01",
+    "notes": "Verified against BindingDB and Gilson et al. (NAR 2016)."
+  },
+  "size": {
+    "amount": 8.0,
+    "unit": "GB",
+    "file_formats": [
+      "tsv",
+      "sdf"
+    ],
+    "status": "estimated",
+    "notes": "All-data TSV and SDF downloads."
+  },
+  "sample_count": {
+    "total": 2800000,
+    "unit": "records",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2016-01-04"
+  },
+  "citation": {
+    "paper_title": "BindingDB in 2015: A public database for medicinal chemistry, computational chemistry and systems pharmacology",
+    "doi": "10.1093/nar/gkv1072",
+    "authors": [
+      "Michael K. Gilson",
+      "Tiqing Liu",
+      "Michael Baitaluk",
+      "George Nicola",
+      "Linda Hwang",
+      "Jenny Chong"
+    ]
+  }
+}

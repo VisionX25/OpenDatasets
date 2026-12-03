@@ -231,9 +231,9 @@ describe('Task 08.2: Dataset Details Routing and Regression Tests', () => {
     expect(html).toContain('Contribute</h3>')
     expect(html).toContain('href="/submit"')
     expect(html).toContain('Submit a Dataset')
-    expect(html).toContain('href="https://github.com/VisionX25/OpenDatasets/blob/main/CONTRIBUTING.md"')
+    expect(html).toContain('href="https://github.com/VisionXAIOrg/OpenDatasets/blob/main/CONTRIBUTING.md"')
     expect(html).toContain('Contribution Guide')
-    expect(html).toContain('href="https://github.com/VisionX25/OpenDatasets/issues"')
+    expect(html).toContain('href="https://github.com/VisionXAIOrg/OpenDatasets/issues"')
     expect(html).toContain('Report an Issue')
   })
 
