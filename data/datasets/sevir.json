@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "id": "sevir",
+  "slug": "sevir",
+  "name": "SEVIR: Storm EVent ImagRy",
+  "description": "A curated, temporally and spatially aligned weather event dataset containing 10,000+ storm events across the continental US with GOES-16 satellite imagery, NEXRAD radar, and lightning observations.",
+  "homepage_url": "https://registry.opendata.aws/sevir/",
+  "publisher": {
+    "name": "MIT Lincoln Laboratory",
+    "type": "academic",
+    "url": "https://www.ll.mit.edu/"
+  },
+  "modalities": [
+    "vision",
+    "time-series"
+  ],
+  "tasks": [
+    "forecasting",
+    "regression"
+  ],
+  "tags": [
+    "climate",
+    "weather",
+    "remote-sensing",
+    "radar",
+    "satellite"
+  ],
+  "license": {
+    "status": "custom_permissive",
+    "name": "No Restrictions on Data Use (SEVIR Registry)",
+    "url": "https://registry.opendata.aws/sevir/",
+    "commercial_use": "allowed",
+    "notes": "Official registry states no restrictions on data use; no explicit CC-BY-4.0 SPDX declaration."
+  },
+  "source_references": [
+    {
+      "title": "SEVIR Official Portal",
+      "url": "https://registry.opendata.aws/sevir/",
+      "type": "official_website"
+    },
+    {
+      "title": "SEVIR: A Storm Event Imagery Dataset for Deep Learning Applications in Radar and Satellite Meteorology (NeurIPS 2020)",
+      "url": "https://arxiv.org/abs/2010.04274",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-03",
+    "notes": "Verified against SEVIR portal and Veillette et al. (NeurIPS 2020)."
+  },
+  "size": {
+    "amount": 1000.0,
+    "unit": "GB",
+    "file_formats": [
+      "hdf5",
+      "csv"
+    ],
+    "status": "estimated",
+    "notes": "Multi-sensor storm event HDF5 archives."
+  },
+  "sample_count": {
+    "total": 10000,
+    "unit": "events",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2020-10-08"
+  },
+  "citation": {
+    "paper_title": "SEVIR: A Storm Event Imagery Dataset for Deep Learning Applications in Radar and Satellite Meteorology",
+    "paper_url": "https://arxiv.org/abs/2010.04274",
+    "authors": [
+      "Mark Veillette",
+      "Siddharth Samsi",
+      "Christopher Mattioli"
+    ]
+  }
+}

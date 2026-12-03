@@ -115,14 +115,14 @@ def test_normalize_dataset_tags() -> None:
 def test_audit_catalog_taxonomy() -> None:
     """Verify full audit over the authoritative catalog files."""
     report = audit_catalog_taxonomy()
-    assert report["total_datasets"] == 925
-    assert report["unique_raw_tasks"] == 714
+    assert report["total_datasets"] == 950
+    assert report["unique_raw_tasks"] == 716
     assert report["covered_raw_tasks"] == 692
     assert report["unresolved_raw_tasks"] == 12
-    assert report["task_coverage_ratio"] == 692 / 714
+    assert report["task_coverage_ratio"] == 692 / 716
     assert report["canonical_families_count"] == len(FAMILY_TO_TASKS)
     assert report["active_canonical_families"] == len(FAMILY_TO_TASKS)
-    assert report["unique_raw_tags"] == 2024
+    assert report["unique_raw_tags"] == 2058
     assert report["normalized_synonyms_count"] == len(TAG_SYNONYMS)
 
 
@@ -132,13 +132,13 @@ def test_cli_main(capsys: pytest.CaptureFixture[str]) -> None:
     assert code == 0
     captured = capsys.readouterr()
     assert "OpenDatasets Preparatory Taxonomy Registry Audit" in captured.out
-    assert "Datasets Audited:            925" in captured.out
+    assert "Datasets Audited:            950" in captured.out
 
     code_json = main(["--json"])
     assert code_json == 0
     captured_json = capsys.readouterr()
     data = json.loads(captured_json.out)
-    assert data["total_datasets"] == 925
+    assert data["total_datasets"] == 950
     assert data["covered_raw_tasks"] == 692
     assert data["unresolved_raw_tasks"] == 12
 
