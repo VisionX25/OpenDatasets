@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "id": "bodmas",
+  "slug": "bodmas",
+  "name": "BODMAS: Blue Hexagon Open Dataset for Malware Analysis",
+  "description": "A timestamped malware analysis dataset containing 57,293 malware samples and 77,142 benign samples (134,435 total) with 2,381-dimensional PE feature vectors and family labels.",
+  "homepage_url": "https://whyisyoung.github.io/BODMAS/",
+  "publisher": {
+    "name": "UIUC / Blue Hexagon",
+    "type": "academic",
+    "url": "https://whyisyoung.github.io/BODMAS/"
+  },
+  "modalities": [
+    "tabular"
+  ],
+  "tasks": [
+    "classification"
+  ],
+  "tags": [
+    "cybersecurity",
+    "malware",
+    "concept-drift"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "BODMAS Research Terms",
+    "url": "https://whyisyoung.github.io/BODMAS/",
+    "commercial_use": "unknown",
+    "notes": "Distributed for academic cybersecurity research."
+  },
+  "source_references": [
+    {
+      "title": "BODMAS Official Page",
+      "url": "https://whyisyoung.github.io/BODMAS/",
+      "type": "official_website"
+    },
+    {
+      "title": "BODMAS: An Open Dataset for Learning based Temporal Analysis of PE Malware (IEEE S&P Workshops 2021)",
+      "url": "https://doi.org/10.1109/SPW53761.2021.00020",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-03",
+    "notes": "Verified against BODMAS portal and Yang et al. (IEEE S&P Workshops 2021)."
+  },
+  "size": {
+    "amount": 2.5,
+    "unit": "GB",
+    "file_formats": [
+      "npz",
+      "csv"
+    ],
+    "status": "estimated",
+    "notes": "Extracted PE feature vectors and metadata."
+  },
+  "sample_count": {
+    "total": 134435,
+    "unit": "records",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2021-05-27"
+  },
+  "citation": {
+    "paper_title": "BODMAS: An Open Dataset for Learning based Temporal Analysis of PE Malware",
+    "doi": "10.1109/SPW53761.2021.00020",
+    "authors": [
+      "Limin Yang",
+      "Arridhana Ciptadi",
+      "Ihar Laziuk",
+      "Ali Ahmadzadeh",
+      "Gang Wang"
+    ]
+  }
+}

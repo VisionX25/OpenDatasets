@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "id": "qm7",
+  "slug": "qm7",
+  "name": "QM7: Quantum Chemistry 7-Heavy-Atom Benchmark",
+  "description": "A quantum chemistry benchmark of 7,165 organic molecules with up to 7 heavy atoms (C, N, O, S) from GDB-13, paired with DFT-computed atomization energies and Coulomb matrices.",
+  "homepage_url": "https://quantum-machine.org/datasets/",
+  "publisher": {
+    "name": "TU Berlin / Quantum Machine",
+    "type": "academic",
+    "url": "https://quantum-machine.org/"
+  },
+  "modalities": [
+    "graph",
+    "tabular",
+    "3d"
+  ],
+  "tasks": [
+    "regression",
+    "molecular-property-prediction"
+  ],
+  "tags": [
+    "quantum-chemistry",
+    "dft",
+    "scientific-ml",
+    "molecules"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Use",
+    "url": "https://quantum-machine.org/datasets/",
+    "commercial_use": "unknown",
+    "notes": "No explicit SPDX license stated on quantum-machine.org/datasets/."
+  },
+  "source_references": [
+    {
+      "title": "Quantum Machine Datasets",
+      "url": "https://quantum-machine.org/datasets/",
+      "type": "official_website"
+    },
+    {
+      "title": "Fast and Accurate Modeling of Molecular Atomization Energies with Machine Learning (PRL 2012)",
+      "url": "https://doi.org/10.1103/PhysRevLett.108.058301",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-03",
+    "notes": "Verified against Quantum Machine portal and Rupp et al. (PRL 2012)."
+  },
+  "size": {
+    "amount": 0.01,
+    "unit": "GB",
+    "file_formats": [
+      "mat"
+    ],
+    "status": "estimated",
+    "notes": "MATLAB archive of Coulomb matrices and energies."
+  },
+  "sample_count": {
+    "total": 7165,
+    "unit": "molecules",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2012-01-31"
+  },
+  "citation": {
+    "paper_title": "Fast and Accurate Modeling of Molecular Atomization Energies with Machine Learning",
+    "doi": "10.1103/PhysRevLett.108.058301",
+    "authors": [
+      "Matthias Rupp",
+      "Alexandre Tkatchenko",
+      "Klaus-Robert Muller",
+      "O. Anatole von Lilienfeld"
+    ]
+  }
+}
