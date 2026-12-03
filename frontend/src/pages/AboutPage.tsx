@@ -24,7 +24,7 @@ export const AboutPage: React.FC = () => {
             About OpenDatasets
           </h1>
           <p className="mt-2 text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            An open-source initiative by <span className="font-semibold text-slate-900 dark:text-slate-200">VisionX25</span> to make machine learning dataset information easier to discover and inspect.
+            An open-source initiative by <span className="font-semibold text-slate-900 dark:text-slate-200">VisionXAI</span> to make machine learning dataset information easier to discover and inspect.
           </p>
         </div>
 
@@ -145,7 +145,7 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
           <a
-            href="https://github.com/VisionX25/OpenDatasets"
+            href="https://github.com/VisionXAIOrg/OpenDatasets"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium transition-colors shrink-0"

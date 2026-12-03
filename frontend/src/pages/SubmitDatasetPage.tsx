@@ -245,7 +245,7 @@ export const SubmitDatasetPage: React.FC = () => {
               </ul>
               <div className="pt-1">
                 <a
-                  href="https://github.com/VisionX25/OpenDatasets/blob/main/CONTRIBUTING.md"
+                  href="https://github.com/VisionXAIOrg/OpenDatasets/blob/main/CONTRIBUTING.md"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
@@ -632,7 +632,7 @@ export const SubmitDatasetPage: React.FC = () => {
             </button>
 
             <a
-              href="https://github.com/VisionX25/OpenDatasets/blob/main/CONTRIBUTING.md"
+              href="https://github.com/VisionXAIOrg/OpenDatasets/blob/main/CONTRIBUTING.md"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors"

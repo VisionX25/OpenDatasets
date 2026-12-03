@@ -178,7 +178,7 @@ export const HomePage: React.FC<HomePageProps> = ({ initialCount }) => {
 
               <div className="mt-6 pt-6 border-t border-indigo-200/60 dark:border-slate-700/60 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                 <FileCheck className="w-4 h-4 text-slate-400" />
-                <span>OpenDatasets by VisionX25 • MIT Licensed Open Source</span>
+                <span>OpenDatasets by VisionXAI • MIT Licensed Open Source</span>
               </div>
             </div>
           </div>
