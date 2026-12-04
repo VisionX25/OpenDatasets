@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "id": "luna16",
+  "slug": "luna16",
+  "name": "LUNA16: Lung Nodule Analysis 2016",
+  "description": "A benchmark medical imaging dataset of 888 low-dose thoracic CT scans (derived from LIDC-IDRI) with 1,186 radiologist-annotated pulmonary nodules for automated lung nodule detection.",
+  "homepage_url": "https://luna16.grand-challenge.org/",
+  "publisher": {
+    "name": "Radboudumc / Grand Challenge",
+    "type": "academic",
+    "url": "https://grand-challenge.org/"
+  },
+  "modalities": [
+    "3d",
+    "vision"
+  ],
+  "tasks": [
+    "object-detection",
+    "medical-imaging"
+  ],
+  "tags": [
+    "ct-scan",
+    "lung-nodule",
+    "radiology"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "Creative Commons Attribution 4.0 International",
+    "spdx_id": "CC-BY-4.0",
+    "url": "https://luna16.grand-challenge.org/",
+    "commercial_use": "allowed",
+    "notes": "LUNA16 is licensed under CC-BY-4.0."
+  },
+  "source_references": [
+    {
+      "title": "LUNA16 Grand Challenge",
+      "url": "https://luna16.grand-challenge.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images (MedIA 2017)",
+      "url": "https://doi.org/10.1016/j.media.2017.06.015",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-05",
+    "notes": "Verified against LUNA16 Grand Challenge and Setio et al. (MedIA 2017)."
+  },
+  "size": {
+    "amount": 60.0,
+    "unit": "GB",
+    "file_formats": [
+      "mhd",
+      "raw",
+      "csv"
+    ],
+    "status": "estimated",
+    "notes": "888 thoracic CT scans."
+  },
+  "sample_count": {
+    "total": 888,
+    "unit": "scans",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2017-07-04"
+  },
+  "citation": {
+    "paper_title": "Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: The LUNA16 challenge",
+    "doi": "10.1016/j.media.2017.06.015",
+    "authors": [
+      "Arnaud Arindra Adiyoso Setio",
+      "Alberto Traverso",
+      "Thomas de Bel",
+      "Moira S.N. Berens",
+      "Cas van den Bogaard",
+      "et al."
+    ]
+  }
+}

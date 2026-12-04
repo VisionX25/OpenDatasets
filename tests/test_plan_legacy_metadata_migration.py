@@ -26,8 +26,8 @@ def test_migration_planning_engine_initialization() -> None:
     engine.load_catalog()
     engine.load_baseline()
 
-    assert len(engine.datasets) == 975
-    assert len(engine.raw_files) == 975
+    assert len(engine.datasets) == 1000
+    assert len(engine.raw_files) == 1000
     assert len(engine.baseline_violations) == 164
 
     # Baseline rule distribution checks
@@ -105,7 +105,7 @@ def test_simulation_on_isolated_temp_catalog() -> None:
     sim = engine.execute_simulation()
 
     assert sim["simulation_status"] == "success"
-    assert sim["total_datasets_simulated"] == 975
+    assert sim["total_datasets_simulated"] == 1000
     assert sim["fatal_errors_count"] == 0
     assert sim["new_violations_count"] == 0
     assert sim["resolved_violations_count"] == 51
@@ -196,7 +196,7 @@ def test_cli_main_dry_run_reports(tmp_path: Path) -> None:
 
     with open(out_json, "r", encoding="utf-8") as f:
         data = json.load(f)
-    assert data["metadata"]["dataset_count"] == 975
+    assert data["metadata"]["dataset_count"] == 1000
     assert data["simulation_results"]["simulation_status"] == "success"
     assert data["simulation_results"]["resolved_violations_count"] == 51
 

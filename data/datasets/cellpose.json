@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cellpose",
+  "slug": "cellpose",
+  "name": "Cellpose: Generalist Cellular Segmentation Dataset",
+  "description": "A diverse microscopy dataset of 608 images containing over 70,000 manually segmented cells across multiple imaging modalities, cell types, and organisms for generalist cell segmentation.",
+  "homepage_url": "https://www.cellpose.org/",
+  "publisher": {
+    "name": "HHMI Janelia Research Campus",
+    "type": "academic",
+    "url": "https://www.janelia.org/"
+  },
+  "modalities": [
+    "vision"
+  ],
+  "tasks": [
+    "segmentation",
+    "instance-segmentation"
+  ],
+  "tags": [
+    "microscopy",
+    "cell-segmentation",
+    "bioimaging"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "BSD-3-Clause (Software) / Research Data",
+    "url": "https://www.cellpose.org/",
+    "commercial_use": "unknown",
+    "notes": "Cellpose software is BSD-3-Clause; training images aggregated from public bioimaging sources."
+  },
+  "source_references": [
+    {
+      "title": "Cellpose Official Portal",
+      "url": "https://www.cellpose.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "Cellpose: a generalist algorithm for cellular segmentation (Nature Methods 2021)",
+      "url": "https://doi.org/10.1038/s41592-020-01018-x",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-05",
+    "notes": "Verified against Cellpose portal and Stringer et al. (Nature Methods 2021)."
+  },
+  "size": {
+    "amount": 0.5,
+    "unit": "GB",
+    "file_formats": [
+      "png",
+      "tif"
+    ],
+    "status": "estimated",
+    "notes": "608 microscopy images with >70,000 segmented cells."
+  },
+  "sample_count": {
+    "total": 608,
+    "unit": "images",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2020-12-14"
+  },
+  "citation": {
+    "paper_title": "Cellpose: a generalist algorithm for cellular segmentation",
+    "doi": "10.1038/s41592-020-01018-x",
+    "authors": [
+      "Carsen Stringer",
+      "Tim Wang",
+      "Michalis Michaelos",
+      "Marius Pachitariu"
+    ]
+  }
+}
