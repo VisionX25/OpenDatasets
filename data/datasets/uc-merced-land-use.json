@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "id": "uc-merced-land-use",
+  "slug": "uc-merced-land-use",
+  "name": "UC Merced Land Use Dataset",
+  "description": "A foundational 21-class land-use remote sensing image dataset containing 2,100 aerial orthoimagery patches (256x256 px, 0.3m resolution) extracted from the USGS National Map.",
+  "homepage_url": "http://weegee.vision.ucmerced.edu/datasets/landuse.html",
+  "publisher": {
+    "name": "UC Merced",
+    "type": "academic",
+    "url": "https://www.ucmerced.edu/"
+  },
+  "modalities": [
+    "vision"
+  ],
+  "tasks": [
+    "image-classification"
+  ],
+  "tags": [
+    "remote-sensing",
+    "land-use",
+    "aerial-imagery"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Academic Research Use / USGS Public Domain",
+    "url": "http://weegee.vision.ucmerced.edu/datasets/landuse.html",
+    "commercial_use": "unknown",
+    "notes": "Derived from USGS National Map Urban Area Imagery."
+  },
+  "source_references": [
+    {
+      "title": "UC Merced Land Use Portal",
+      "url": "http://weegee.vision.ucmerced.edu/datasets/landuse.html",
+      "type": "official_website"
+    },
+    {
+      "title": "Bag-of-visual-words and spatial extensions for land-use classification (ACM SIGSPATIAL 2010)",
+      "url": "https://doi.org/10.1145/1869790.1869829",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-04",
+    "notes": "Verified against UC Merced portal and Yang & Newsam (ACM SIGSPATIAL 2010)."
+  },
+  "size": {
+    "amount": 0.3,
+    "unit": "GB",
+    "file_formats": [
+      "tif"
+    ],
+    "status": "estimated",
+    "notes": "2,100 256x256 TIFF aerial patches."
+  },
+  "sample_count": {
+    "total": 2100,
+    "unit": "images",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2010-11-02"
+  },
+  "citation": {
+    "paper_title": "Bag-of-visual-words and spatial extensions for land-use classification",
+    "doi": "10.1145/1869790.1869829",
+    "authors": [
+      "Yi Yang",
+      "Shawn Newsam"
+    ]
+  }
+}

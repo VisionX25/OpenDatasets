@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hpa-protein-atlas",
+  "slug": "hpa-protein-atlas",
+  "name": "Human Protein Atlas (HPA)",
+  "description": "A spatial proteomics and transcriptomics atlas mapping all human proteins in cells, tissues, and organs using antibody-based imaging, mass spectrometry, and RNA-seq.",
+  "homepage_url": "https://www.proteinatlas.org/",
+  "publisher": {
+    "name": "KTH Royal Institute of Technology / SciLifeLab",
+    "type": "academic",
+    "url": "https://www.proteinatlas.org/"
+  },
+  "modalities": [
+    "vision",
+    "tabular"
+  ],
+  "tasks": [
+    "image-classification",
+    "classification"
+  ],
+  "tags": [
+    "proteomics",
+    "microscopy",
+    "subcellular-localization",
+    "bioinformatics"
+  ],
+  "license": {
+    "status": "verified_open",
+    "name": "Creative Commons Attribution-ShareAlike 4.0",
+    "spdx_id": "CC-BY-SA-4.0",
+    "url": "https://www.proteinatlas.org/about/licence",
+    "commercial_use": "allowed",
+    "notes": "HPA data and images are licensed under CC-BY-SA-4.0."
+  },
+  "source_references": [
+    {
+      "title": "Human Protein Atlas Portal",
+      "url": "https://www.proteinatlas.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "Tissue-based map of the human proteome (Science 2015)",
+      "url": "https://doi.org/10.1126/science.1260419",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-04",
+    "notes": "Verified against HPA license page and Uhlen et al. (Science 2015)."
+  },
+  "size": {
+    "amount": 500.0,
+    "unit": "GB",
+    "file_formats": [
+      "tsv",
+      "xml",
+      "jpg"
+    ],
+    "status": "estimated",
+    "notes": "Proteome expression tables and immunohistochemistry/IF images."
+  },
+  "sample_count": {
+    "total": 20162,
+    "unit": "genes",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2015-01-23"
+  },
+  "citation": {
+    "paper_title": "Tissue-based map of the human proteome",
+    "doi": "10.1126/science.1260419",
+    "authors": [
+      "Mathias Uhlen",
+      "Linn Fagerberg",
+      "Bjorn M. Hallstrom",
+      "Cecilia Lindskog",
+      "Per Oksvold",
+      "et al."
+    ]
+  }
+}
