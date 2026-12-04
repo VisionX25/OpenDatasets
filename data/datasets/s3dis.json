@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "id": "s3dis",
+  "slug": "s3dis",
+  "name": "S3DIS: Stanford 3D Indoor Spaces Dataset",
+  "description": "A large-scale 3D indoor point cloud dataset covering 6 large-scale indoor areas (271 rooms, >6,000 m2) with over 215 million RGB-D points annotated across 13 semantic classes.",
+  "homepage_url": "http://buildingparser.stanford.edu/dataset.html",
+  "publisher": {
+    "name": "Stanford University",
+    "type": "academic",
+    "url": "https://www.stanford.edu/"
+  },
+  "modalities": [
+    "3d",
+    "vision"
+  ],
+  "tasks": [
+    "segmentation",
+    "object-detection"
+  ],
+  "tags": [
+    "point-cloud",
+    "indoor-scenes",
+    "3d-segmentation"
+  ],
+  "license": {
+    "status": "unknown",
+    "name": "Stanford S3DIS Research Terms",
+    "url": "http://buildingparser.stanford.edu/dataset.html",
+    "commercial_use": "unknown",
+    "notes": "Distributed for academic research via Stanford Building Parser portal."
+  },
+  "source_references": [
+    {
+      "title": "Stanford 3D Indoor Spaces Portal",
+      "url": "http://buildingparser.stanford.edu/dataset.html",
+      "type": "official_website"
+    },
+    {
+      "title": "3D Semantic Parsing of Large-Scale Indoor Spaces (CVPR 2016)",
+      "url": "https://doi.org/10.1109/CVPR.2016.170",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-04",
+    "notes": "Verified against Stanford S3DIS portal and Armeni et al. (CVPR 2016)."
+  },
+  "size": {
+    "amount": 4.5,
+    "unit": "GB",
+    "file_formats": [
+      "txt",
+      "ply"
+    ],
+    "status": "estimated",
+    "notes": "6 indoor areas with 271 rooms."
+  },
+  "sample_count": {
+    "total": 271,
+    "unit": "rooms",
+    "status": "verified"
+  },
+  "dates": {
+    "published": "2016-06-27"
+  },
+  "citation": {
+    "paper_title": "3D Semantic Parsing of Large-Scale Indoor Spaces",
+    "doi": "10.1109/CVPR.2016.170",
+    "authors": [
+      "Iro Armeni",
+      "Ozan Sener",
+      "Amir R. Zamir",
+      "Helen Jiang",
+      "Ioannis Brilakis",
+      "Martin Fischer",
+      "Silvio Savarese"
+    ]
+  }
+}

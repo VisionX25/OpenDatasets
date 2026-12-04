@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "id": "encode-ccres",
+  "slug": "encode-ccres",
+  "name": "ENCODE Registry of Candidate cis-Regulatory Elements (cCREs)",
+  "description": "A genome-wide registry of over 1 million human and mouse candidate cis-regulatory elements (promoters, enhancers, insulators) derived from ENCODE DNase-seq, H3K4me3, H3K27ac, and CTCF data.",
+  "homepage_url": "https://screen.encodeproject.org/",
+  "publisher": {
+    "name": "ENCODE Project Consortium / NHGRI",
+    "type": "government",
+    "url": "https://www.encodeproject.org/"
+  },
+  "modalities": [
+    "tabular"
+  ],
+  "tasks": [
+    "classification",
+    "regression"
+  ],
+  "tags": [
+    "genomics",
+    "epigenomics",
+    "regulatory-elements",
+    "encode"
+  ],
+  "license": {
+    "status": "custom_permissive",
+    "name": "ENCODE Data Use Policy",
+    "url": "https://www.encodeproject.org/about/data-use-policy/",
+    "commercial_use": "allowed",
+    "notes": "ENCODE data is freely available for research and commercial use with attribution."
+  },
+  "source_references": [
+    {
+      "title": "ENCODE SCREEN Portal",
+      "url": "https://screen.encodeproject.org/",
+      "type": "official_website"
+    },
+    {
+      "title": "Expanded encyclopaedias of DNA elements in the human and mouse genomes (Nature 2020)",
+      "url": "https://doi.org/10.1038/s41586-020-2493-4",
+      "type": "original_paper"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "verified_by": "VisionX25 Maintainers",
+    "verified_date": "2026-12-04",
+    "notes": "Verified against ENCODE SCREEN portal and Nature 2020 publication."
+  },
+  "size": {
+    "amount": 5.0,
+    "unit": "GB",
+    "file_formats": [
+      "bed",
+      "tsv"
+    ],
+    "status": "estimated",
+    "notes": "Human GRCh38 and mouse mm10 cCRE BED/TSV files."
+  },
+  "sample_count": {
+    "total": 1063878,
+    "unit": "elements",
+    "status": "estimated"
+  },
+  "dates": {
+    "published": "2020-07-29"
+  },
+  "citation": {
+    "paper_title": "Expanded encyclopaedias of DNA elements in the human and mouse genomes",
+    "doi": "10.1038/s41586-020-2493-4",
+    "authors": [
+      "The ENCODE Project Consortium"
+    ]
+  }
+}
