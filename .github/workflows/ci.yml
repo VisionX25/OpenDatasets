@@ -176,7 +176,7 @@ jobs:
       - name: Upload scientific review artifact (7-day retention)
         id: upload-scientific-review
         if: always() && github.event_name == 'pull_request' && steps.dataset-changes.outputs.should_audit == 'true' && steps.audit-budget.outputs.within_budget == 'true'
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scientific-review-${{ github.run_id }}
           path: ${{ runner.temp }}/scientific-review/
@@ -186,7 +186,7 @@ jobs:
       - name: Upload dataset audit artifacts (7-day retention)
         id: upload-dataset-audits
         if: always() && steps.dataset-changes.outputs.should_audit == 'true' && steps.audit-budget.outputs.within_budget == 'true'
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dataset-audits-${{ github.run_id }}
           path: ${{ runner.temp }}/audit-reports/
